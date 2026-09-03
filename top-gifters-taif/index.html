@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok LIVE Top 5 Gifters - Perfect Taif Layout</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 900px;
+            height: 800px;
+            background: transparent !important;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap');
+
+        .leaderboard-widget {
+            position: absolute;
+            top: 60px;
+            left: 50px;
+            width: 700px;
+            height: 560px;
+            display: block;
+            background: transparent;
+            perspective: 1000px;
+        }
+
+        .gift-row {
+            position: absolute;
+            width: 100%;
+            height: 76px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+        }
+
+        .video-bg-container {
+            position: absolute;
+            top: var(--video-y, -18px);
+            left: var(--video-x, 48px);
+            width: var(--video-w, 560px);
+            height: var(--video-h, 112px);
+            z-index: 8;
+            pointer-events: none;
+            overflow: visible;
+            border-radius: 0;
+        }
+
+        .video-bg {
+            position: relative;
+            z-index: 8;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            object-position: center;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        @keyframes masculineShift {
+           0%   { filter: hue-rotate(0deg) saturate(1.25) brightness(.85) contrast(1.1); }
+           25%  { filter: hue-rotate(35deg) saturate(1.35) brightness(.8) contrast(1.2); }
+           50%  { filter: hue-rotate(120deg) saturate(1.15) brightness(.75) contrast(1.25); }
+           75%  { filter: hue-rotate(210deg) saturate(1.25) brightness(.8) contrast(1.2); }
+           100% { filter: hue-rotate(360deg) saturate(1.25) brightness(.85) contrast(1.1); }
+        }
+
+        .rank-1 .video-bg { animation: masculineShift 18s linear infinite; }
+        .rank-2 .video-bg { animation: masculineShift 18s linear infinite -3s; }
+        .rank-3 .video-bg { animation: masculineShift 18s linear infinite -6s; }
+        .rank-4 .video-bg { animation: masculineShift 18s linear infinite -9s; }
+        .rank-5 .video-bg { animation: masculineShift 18s linear infinite -12s; }
+
+        .rank-number-box {
+            position: absolute;
+            left: var(--rank-x, 60px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 12;
+            width: 42px;
+            height: 76px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rank-number-text {
+            font-size: 28px;
+            font-weight: 900;
+            font-style: italic;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .rank-1 .rank-number-text { color: #ffd700; font-size: 34px; }
+        .rank-2 .rank-number-text { color: #f5f2f2; }
+        .rank-3 .rank-number-text { color: #ff4b4b; }
+        .rank-4 .rank-number-text { color: #00e5ff; }
+        .rank-5 .rank-number-text { color: #2dfc53; }
+
+        .avatar-stage-side {
+            position: absolute;
+            left: var(--avatar-x, 88px);
+            top: var(--avatar-y, 38px);
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: var(--avatar-stage, 84px);
+            height: var(--avatar-stage, 84px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-frame-box {
+            position: relative;
+            width: var(--avatar-size, 70px);
+            height: var(--avatar-size, 70px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+            background-color: #111;
+            box-sizing: border-box;
+        }
+
+        .rank-1 .avatar-frame-box { border: 3px solid #ffd700; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85)); }
+        .rank-2 .avatar-frame-box { border: 3px solid #fcf9f9; filter: drop-shadow(0 0 8px rgba(247, 243, 243, 0.75)); }
+        .rank-3 .avatar-frame-box { border: 3px solid #ff4b4b; filter: drop-shadow(0 0 8px rgba(255, 75, 75, 0.85)); }
+        .rank-4 .avatar-frame-box { border: 3px solid #00e5ff; filter: drop-shadow(0 0 7px rgba(0, 229, 255, 0.75)); }
+        .rank-5 .avatar-frame-box { border: 3px solid #2dfc53; filter: drop-shadow(0 0 7px rgba(45, 252, 83, 0.75)); }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            clip-path: circle(50%);
+        }
+
+        .center-username-side {
+            position: absolute;
+            left: var(--name-x, 130px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 12;
+            width: var(--name-w, 250px);
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .rank-1 { --rank-x: 18px; --video-x: 48px; --video-y: -22px; --video-w: 580px; --video-h: 122px; --avatar-x: 210px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 315px; --name-w: 260px; --score-x: 450px; --rank-x: 105px; }
+        .rank-2 { --rank-x: 18px; --video-x: 48px; --video-y: -20px; --video-w: 570px; --video-h: 118px; --avatar-x: 208px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 315px; --name-w: 260px; --score-x: 430px; --rank-x: 105px; }
+        .rank-3 { --rank-x: 18px; --video-x: 48px; --video-y: -20px; --video-w: 560px; --video-h: 118px; --avatar-x: 203px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 315px; --name-w: 260px; --score-x: 420px; --rank-x: 105px; }
+        .rank-4 { --rank-x: 18px; --video-x: 48px; --video-y: -20px; --video-w: 550px; --video-h: 118px; --avatar-x: 203px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 315px; --name-w: 260px; --score-x: 410px; --rank-x: 105px; }
+        .rank-5 { --rank-x: 18px; --video-x: 48px; --video-y: -20px; --video-w: 540px; --video-h: 118px; --avatar-x: 200px; --avatar-y: 38px; --avatar-size: 90px; --avatar-stage: 150px; --name-x: 315px; --name-w: 260px; --score-x: 400px; --rank-x: 105px; }
+
+        .username-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f8f2f2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 4px rgba(19, 15, 15, 0.9);
+            letter-spacing: 0.3px;
+        }
+
+        .right-score-side {
+            position: absolute;
+            left: var(--score-x, 535px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 12;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            min-width: 120px;
+        }
+
+        .score-text {
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 4px rgba(255, 215, 0, 0.3);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .heart-icon {
+            font-size: 28px;
+            color: #ff2b6d;
+            line-height: 1;
+            filter: drop-shadow(0 0 4px rgba(255,43,109,.8)) drop-shadow(0 0 10px rgba(255,43,109,.5));
+            animation: heartBeat 1.8s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.18); }
+        }
+
+        body.reversed {
+            transform: scaleX(-1);
+        }
+        body.reversed .rank-number-text,
+        body.reversed .username-text,
+        body.reversed .score-text {
+            transform: scaleX(-1);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="leaderboard-widget" id="leaderboard">
+    </div>
+
+    <script src="/js/socket.io.min.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const isDemo = params.get('demo') === '1';
+
+        const taifBgs = {
+            1: "https://tikoverlay.live/widgets/_shared/themes/taif/1.webm",
+            2: "https://tikoverlay.live/widgets/_shared/themes/taif/2.webm",
+            3: "https://tikoverlay.live/widgets/_shared/themes/taif/3.webm",
+            4: "https://tikoverlay.live/widgets/_shared/themes/taif/4.webm",
+            5: "https://tikoverlay.live/widgets/_shared/themes/taif/5.webm"
+        };
+
+        const defaultAvatars = [
+            "https://i.postimg.cc/QxT5hVPv/download-(44).jpg",
+            "https://i.postimg.cc/MHcBcGGX/download-(55).jpg",
+            "https://i.postimg.cc/FFyBPsFf/download-(6).jpg",
+            "https://i.postimg.cc/2ynRG4cb/download-41.jpg",
+            "https://i.postimg.cc/g2C2mxGQ/FRANCA-GTA-RP-(1).jpg"
+        ];
+
+        let currentGifters = [];
+
+        if (isDemo) {
+            currentGifters = [
+                { id: "u1", username: "Tiknova.live", score: 2900, avatar: "https://i.postimg.cc/3wttM27g/FRANCA-GTA-RP-(1).jpg" },
+                { id: "u2", username: "hryn", score: 2100, avatar: "https://i.postimg.cc/GtyBLj1W/download-(37).jpg" },
+                { id: "u3", username: "oryn.lol", score: 1900, avatar: "https://i.postimg.cc/C5q7ft8m/channels4-profile.jpg" },
+                { id: "u4", username: "yaqob", score: 1500, avatar: "https://i.postimg.cc/2js2fkRp/Jen-La-J-en-Tik-Tok.jpg" },
+                { id: "u5", username: "adam", score: 1200, avatar: "https://i.postimg.cc/13HH6Dgh/download-(38).jpg" }
+            ];
+        } else {
+            currentGifters = [
+                { id: "p1", username: "بانتظار المكبس", score: 0, avatar: defaultAvatars[0], isPlaceholder: true },
+                { id: "p2", username: "بانتظار المكبس", score: 0, avatar: defaultAvatars[1], isPlaceholder: true },
+                { id: "p3", username: "بانتظار المكبس", score: 0, avatar: defaultAvatars[2], isPlaceholder: true },
+                { id: "p4", username: "بانتظار المكبس", score: 0, avatar: defaultAvatars[3], isPlaceholder: true },
+                { id: "p5", username: "بانتظار المكبس", score: 0, avatar: defaultAvatars[4], isPlaceholder: true }
+            ];
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById("leaderboard");
+            
+            currentGifters.sort((a, b) => b.score - a.score);
+            const top5 = currentGifters.slice(0, 5);
+
+            top5.forEach((gifter, index) => {
+                const targetRank = index + 1;
+                let rowEl = document.getElementById(gifter.id);
+
+                if (!rowEl) {
+                    rowEl = document.createElement("div");
+                    rowEl.id = gifter.id;
+                    rowEl.className = `gift-row rank-${targetRank}`;
+                    
+                    rowEl.innerHTML = `
+                        <div class="video-bg-container">
+                            <video class="video-bg" autoplay loop muted playsinline src="${taifBgs[targetRank]}"></video>
+                        </div>
+                        <div class="rank-number-box">
+                            <span class="rank-number-text">${targetRank}</span>
+                        </div>
+                        <div class="avatar-stage-side">
+                            <div class="avatar-frame-box">
+                                <img src="${gifter.avatar}" class="avatar-img" alt="Avatar">
+                            </div>
+                        </div>
+                        <div class="center-username-side">
+                            <span class="username-text">${gifter.username}</span>
+                        </div>
+                        <div class="right-score-side">
+                            <span class="score-text">${formatScore(gifter.score)}</span>
+                            <span class="heart-icon">❤️</span>
+                        </div>
+                    `;
+                    container.appendChild(rowEl);
+                } else {
+                    rowEl.className = `gift-row rank-${targetRank}`;
+                    rowEl.querySelector(".rank-number-text").innerText = targetRank;
+                    rowEl.querySelector(".avatar-img").src = gifter.avatar;
+                    rowEl.querySelector(".username-text").innerText = gifter.username;
+                    rowEl.querySelector(".score-text").innerText = formatScore(gifter.score);
+                    
+                    const videoEl = rowEl.querySelector(".video-bg");
+                    if (videoEl && videoEl.src !== taifBgs[targetRank]) {
+                        videoEl.src = taifBgs[targetRank];
+                    }
+                }
+
+                const topPos = index * 96;
+                rowEl.style.transform = `translateY(${topPos}px)`;
+            });
+
+            const currentIds = top5.map(g => g.id);
+            Array.from(container.children).forEach(child => {
+                if (!currentIds.includes(child.id)) {
+                    child.style.opacity = "0";
+                    setTimeout(() => child.remove(), 400);
+                }
+            });
+        }
+
+        function formatScore(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num;
+        }
+
+        function updateGifterScore(id, username, points, avatarUrl) {
+            currentGifters = currentGifters.filter(g => !g.isPlaceholder);
+            let gifter = currentGifters.find(g => g.id === id || g.username.toLowerCase() === username.toLowerCase());
+            
+            if (gifter) {
+                gifter.score += points;
+                if (avatarUrl) gifter.avatar = avatarUrl;
+            } else {
+                currentGifters.push({
+                    id: id,
+                    username: username,
+                    score: points,
+                    avatar: avatarUrl || defaultAvatars[0]
+                });
+            }
+            renderLeaderboard();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if (params.get('rev') === '1' || params.get('reversed') === 'true') {
+                document.body.classList.add('reversed');
+            }
+            renderLeaderboard();
+        });
+
+        // Socket IO Connection
+        const widgetUid = params.get('uid');
+        let sessionUsername = params.get('id') || params.get('user') || params.get('uid');
+
+        if (sessionUsername && !isDemo) {
+            const cleanId = sessionUsername ? (sessionUsername.startsWith('@') ? sessionUsername.substring(1) : sessionUsername) : '';
+            const bridgeUrl = location.protocol + '//' + location.host;
+            
+            const socket = io(bridgeUrl, { 
+                reconnection: true, 
+                reconnectionAttempts: Infinity, 
+                reconnectionDelay: 1000,
+                transports: ['websocket', 'polling']
+            });
+            
+            socket.on('connect', () => {
+                socket.emit('join-live', cleanId, widgetUid); 
+            });
+
+            socket.on('event', (e) => {
+                const { type, data } = e;
+                if ((type === 'test_action' || type === 'test-action') && (data?.innerType === 'top_tappers_podium_v4' || e.innerType === 'top_tappers_podium_v4')) {
+                    const testId = "test_" + Math.floor(Math.random() * 100);
+                    updateGifterScore(testId, "User_" + testId, Math.floor(Math.random() * 50) + 10, defaultAvatars[Math.floor(Math.random()*defaultAvatars.length)]);
+                }
+                if (type === 'reset_action' && (data?.innerType === 'top_tappers_podium_v4' || e.innerType === 'top_tappers_podium_v4')) {
+                    currentGifters = [];
+                    document.getElementById("leaderboard").innerHTML = '';
+                    renderLeaderboard();
+                }
+                if (type === 'like') {
+                    const score = parseInt(data.likeCount) || 1;
+                    const userId = data.userId || data.uniqueId || data.nickname || "unknown";
+                    const name = data.nickname || data.uniqueId || "Tiknova User";
+                    let avatar = data.avatarUrl || data.profilePictureUrl || 
+                                 (data.userDetails && data.userDetails.profilePictureUrl) || 
+                                 defaultAvatars[0];
+                    updateGifterScore(userId, name, score, avatar);
+                }
+            });
+        }
+    </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v3d52b47920f24c319d37e2661827c42b1787588026925" integrity="sha512-d9sL6GJLXn6fInD1+TVXhTcQOsmxeHfmHAvwGDIxp5TO+uo1fiWW7mHomMj4MLRlCsJDTqXzWLHJFFlPCEIj/A==" data-cf-beacon='{"version":"2024.11.0","token":"4a7258da114e4ec79b9e358bafe17d47","r":1}' crossorigin="anonymous"></script>
+</body>
+</html>

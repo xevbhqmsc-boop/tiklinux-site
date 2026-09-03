@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080E10" />
+    <title>TikLinux — استوديو أدوات بث TikTok</title>
+    <meta name="description" content="أدوات بث TikTok المجانية من TikLinux — آخر متابع، Top 3 تكبيس، آخر أحبني، واختصار مدمج." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="TikLinux — أدوات بث TikTok المجانية" />
+    <meta property="og:description" content="أدوات بث TikTok المجانية من TikLinux — مصممة لصناع المحتوى العرب." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/preview-bg.png" />
+    <link rel="icon" type="image/png" href="/preview-bg.png" />
+    <link rel="apple-touch-icon" href="/preview-bg.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@700&family=Exo+2:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/index-DAFfWqNA.css?v=2">
+    <style>img[src*="avatar-proxy"],img[src*="ui-avatars"]{border-radius:50%!important;object-fit:cover!important}</style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+    #bgLogo{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(55vmin,600px);height:min(55vmin,600px);pointer-events:none;z-index:0;opacity:.18;filter:blur(2px) saturate(1.2);-webkit-filter:blur(2px) saturate(1.2);user-select:none;object-fit:contain}
+    @keyframes bgLogoFloat{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.18}50%{transform:translate(-50%,-52%) scale(1.04);opacity:.22}}
+    @keyframes bgLogoPulse{0%,100%{filter:blur(2px) saturate(1.2) brightness(1)}50%{filter:blur(2px) saturate(1.4) brightness(1.15)}}
+    #bgLogo{animation:bgLogoFloat 12s ease-in-out infinite,bgLogoPulse 8s ease-in-out infinite}
+    #bgOverlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(8,14,16,0) 0%,rgba(8,14,16,.28) 55%,rgba(8,14,16,.65) 100%);pointer-events:none;z-index:0}
+    #root{position:relative;z-index:1}
+    @keyframes tikGlow{0%,100%{text-shadow:0 0 8px rgba(224,37,25,.6),0 0 20px rgba(224,37,25,.3);filter:brightness(1)}50%{text-shadow:0 0 16px rgba(224,37,25,.9),0 0 40px rgba(224,37,25,.5),0 0 60px rgba(224,37,25,.2);filter:brightness(1.15)}}
+    @keyframes tikShimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+    @keyframes tikFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+    .tik-brand{font-family:'Orbitron',sans-serif;font-weight:900;letter-spacing:0.12em;animation:tikGlow 3s ease-in-out infinite,tikFloat 4s ease-in-out infinite;position:relative;display:inline-block;background:linear-gradient(135deg,#E02519 0%,#ff6b5a 40%,#fff 50%,#ff6b5a 60%,#E02519 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:tikGlow 3s ease-in-out infinite,tikFloat 4s ease-in-out infinite,tikShimmer 4s linear infinite}
+    @keyframes logoSpin{0%{transform:rotate(0deg) scale(1)}25%{transform:rotate(5deg) scale(1.08)}50%{transform:rotate(0deg) scale(1.12)}75%{transform:rotate(-5deg) scale(1.08)}100%{transform:rotate(0deg) scale(1)}}
+    @keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 8px rgba(224,37,25,.5)) drop-shadow(0 0 20px rgba(224,37,25,.3)) brightness(1.1)}50%{filter:drop-shadow(0 0 16px rgba(224,37,25,.8)) drop-shadow(0 0 40px rgba(224,37,25,.5)) drop-shadow(0 0 60px rgba(224,37,25,.2)) brightness(1.25)}}
+    @keyframes logoPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:.9}}
+    @keyframes logoColorShift{0%{filter:drop-shadow(0 0 10px rgba(224,37,25,.6)) hue-rotate(0deg) brightness(1.1)}33%{filter:drop-shadow(0 0 14px rgba(255,100,50,.7)) hue-rotate(10deg) brightness(1.15)}66%{filter:drop-shadow(0 0 14px rgba(200,50,80,.7)) hue-rotate(-10deg) brightness(1.15)}100%{filter:drop-shadow(0 0 10px rgba(224,37,25,.6)) hue-rotate(0deg) brightness(1.1)}}
+    .tik-logo-anim{animation:logoSpin 6s ease-in-out infinite,logoGlow 3s ease-in-out infinite,logoColorShift 5s ease-in-out infinite;transition:all .3s}
+    .tik-logo-anim:hover{animation:logoSpin 1.5s ease-in-out infinite,logoGlow 1.5s ease-in-out infinite;transform:scale(1.2)}
+    @keyframes connectBounce{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(-8px) scale(1.05)}40%{transform:translateY(0) scale(.98)}60%{transform:translateY(-4px) scale(1.02)}80%{transform:translateY(0) scale(.99)}}
+    @keyframes connectRotate{0%{transform:rotate(0deg)}25%{transform:rotate(8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(-8deg)}100%{transform:rotate(0deg)}}
+    @keyframes connectGlow{0%,100%{filter:drop-shadow(0 0 10px rgba(78,205,196,.5)) drop-shadow(0 0 20px rgba(78,205,196,.3)) brightness(1.1)}50%{filter:drop-shadow(0 0 20px rgba(78,205,196,.8)) drop-shadow(0 0 40px rgba(78,205,196,.5)) drop-shadow(0 0 60px rgba(224,37,25,.3)) brightness(1.25)}}
+    @keyframes connectColorPulse{0%{filter:drop-shadow(0 0 10px rgba(78,205,196,.6)) hue-rotate(0deg)}33%{filter:drop-shadow(0 0 15px rgba(100,220,210,.7)) hue-rotate(15deg)}66%{filter:drop-shadow(0 0 15px rgba(224,37,25,.6)) hue-rotate(-15deg)}100%{filter:drop-shadow(0 0 10px rgba(78,205,196,.6)) hue-rotate(0deg)}}
+    @keyframes connectFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .connect-logo-anim{animation:connectBounce 3s ease-in-out infinite,connectRotate 5s ease-in-out infinite,connectGlow 2.5s ease-in-out infinite,connectColorPulse 4s ease-in-out infinite,connectFloat 3.5s ease-in-out infinite;transition:all .3s}
+    .connect-logo-anim:hover{animation:connectBounce 1s ease-in-out infinite,connectGlow 1s ease-in-out infinite;transform:scale(1.15)}
+    .tik-brand::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.15) 50%,transparent 100%);background-size:200% 100%;animation:tikShimmer 3s ease-in-out infinite;pointer-events:none;border-radius:4px}
+
+    @keyframes goldFrameRotate{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+    @keyframes goldSweep{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+    @keyframes goldGlowPulse{0%,100%{box-shadow:0 0 15px rgba(255,215,0,.3),0 0 30px rgba(255,215,0,.15)}50%{box-shadow:0 0 25px rgba(255,215,0,.5),0 0 50px rgba(255,215,0,.25),0 0 70px rgba(255,215,0,.1)}}
+    @keyframes goldGlowConnected{0%,100%{box-shadow:0 0 20px rgba(255,215,0,.4),0 0 40px rgba(255,215,0,.2),0 0 60px rgba(255,215,0,.1)}50%{box-shadow:0 0 35px rgba(255,215,0,.6),0 0 60px rgba(255,215,0,.3),0 0 90px rgba(255,215,0,.15)}}
+    @keyframes connectingPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.02)}}
+    @keyframes dotBlink{0%,100%{opacity:.3}50%{opacity:1}}
+
+    .avatar-gold-container{position:relative;display:inline-block;width:96px;height:96px;flex-shrink:0}
+    .avatar-gold-frame{position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;background:conic-gradient(from 0deg,#b8860b,#ffd700,#daa520,#f0c040,#b8860b,#ffd700,#daa520,#b8860b) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:goldFrameRotate 4s linear infinite;pointer-events:none;z-index:2}
+    .avatar-gold-sweep{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0%,transparent 40%,rgba(255,215,0,.4) 50%,transparent 60%,transparent 100%);animation:goldSweep 3s linear infinite;pointer-events:none;z-index:3;opacity:.7}
+    .avatar-gold-glow{position:absolute;inset:-8px;border-radius:50%;animation:goldGlowPulse 2s ease-in-out infinite;pointer-events:none;z-index:1}
+    .avatar-gold-container.connected .avatar-gold-glow{animation:goldGlowConnected 2.5s ease-in-out infinite}
+    .avatar-gold-container.connecting .avatar-gold-glow{animation:goldGlowPulse 1s ease-in-out infinite}
+    .avatar-gold-img{width:96px;height:96px;border-radius:50%;object-fit:cover;position:relative;z-index:4;border:3px solid rgba(255,215,0,.3);display:block}
+    .avatar-gold-container.connecting .avatar-gold-img{animation:connectingPulse 1.5s ease-in-out infinite}
+    .avatar-gold-status{position:absolute;bottom:2px;right:2px;width:18px;height:18px;border-radius:50%;border:2.5px solid #0d1117;z-index:5;display:flex;align-items:center;justify-content:center;font-size:8px}
+    .avatar-gold-status.online{background:#22c55e}
+    .avatar-gold-status.offline{background:#6b7280}
+    .avatar-gold-status.connecting-status{background:#f59e0b}
+    .avatar-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .avatar-info-name{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+    .avatar-info-username{font-size:12px;color:rgba(255,255,255,.5);direction:ltr;white-space:nowrap}
+    .avatar-info-status{font-size:11px;font-weight:700;margin-top:2px}
+    .avatar-info-status.s-connected{color:#22c55e}
+    .avatar-info-status.s-connecting{color:#f59e0b}
+    .avatar-info-status.s-disconnected{color:rgba(255,255,255,.4)}
+
+    @media(max-width:640px){
+      .avatar-gold-container{width:72px;height:72px}
+      .avatar-gold-img{width:72px;height:72px}
+      .avatar-gold-frame,.avatar-gold-sweep{inset:-4px}
+      .avatar-gold-glow{inset:-6px}
+      .avatar-info-name{font-size:13px;max-width:150px}
+      .avatar-info-username{font-size:11px}
+    }
+    </style>
+    <script type="module" src="/index-CFeH5TgX.js?v=15"></script>
+  </head>
+  <body>
+    <img id="bgLogo" src="/tiklinux-logo.png?v=7" alt="">
+    <div id="bgOverlay"></div>
+    <div id="root"></div>
+
+    <script>
+      window.onerror = function(msg, src, line, col, err) {
+        var root = document.getElementById('root');
+        if (root) root.innerHTML = '<div style="direction:ltr;color:#fff;background:#1a1a1a;padding:20px;margin:20px;border-radius:8px;font-family:monospace"><b>Error:</b> ' + msg + '<br><b>File:</b> ' + src + '<br><b>Line:</b> ' + line + '</div>';
+      };
+    </script>
+  </body>
+</html>

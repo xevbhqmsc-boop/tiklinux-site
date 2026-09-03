@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هدف المتابعين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;height:100%;width:100%}
+body{background:transparent;font-family:"Cairo","Segoe UI",sans-serif}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.goal-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.bottle-container{position:relative;width:620px;height:620px;display:flex;align-items:center;justify-content:center;animation:bottleFloat 5s ease-in-out infinite;transform-origin:center center}
+@keyframes bottleFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.01)}}
+.liquid-svg,.bottle-shape{position:absolute;inset:0;width:100%;height:100%}
+.bottle-shape{z-index:10;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.goal-label{position:absolute;top:160px;left:360px;background:linear-gradient(135deg,#bf0000,#ff0000);color:#fff;font-size:20px;font-weight:800;padding:4px 10px;border-radius:22px;text-align:center;z-index:20;white-space:nowrap;box-shadow:0 6px 25px rgba(224,37,25,.5),0 3px 10px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.45)}
+.goal-label::after{content:'';position:absolute;bottom:-17px;left:16px;width:0;height:0;border-right:18px solid transparent;border-top:18px solid #cc0000;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.goal-value{position:absolute;top:210px;left:390px;white-space:nowrap;color:#ff3333;font-size:21px;font-weight:900;line-height:1;letter-spacing:1.5px;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.92),0 2px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.9),1px 1px 0 rgba(0,0,0,.5),0 0 10px rgba(224,37,25,.95),0 0 20px rgba(224,37,25,.65),0 0 28px rgb(224,37,25)}
+.percentage-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;font-family:"Cairo",sans-serif;font-size:48px;font-weight:900;line-height:1;text-align:center;letter-spacing:.02em}
+.pct-text{color:#ff3333;text-shadow:0 0 10px rgba(224,37,25,.9),0 0 20px rgba(224,37,25,.6),0 1px 0 rgba(0,0,0,.9),0 2px 4px rgba(0,0,0,.7);animation:pctGlow 2s ease-in-out infinite}
+@keyframes pctGlow{0%,100%{text-shadow:0 0 10px rgba(224,37,25,.9),0 0 20px rgba(224,37,25,.6),0 1px 0 rgba(0,0,0,.9),0 2px 4px rgba(0,0,0,.7)}50%{text-shadow:0 0 20px rgba(224,37,25,1),0 0 40px rgba(224,37,25,.8),0 1px 0 rgba(0,0,0,.9),0 2px 4px rgba(0,0,0,.7)}}
+#maskCanvas{display:none}
+</style>
+</head>
+<body>
+<canvas id="maskCanvas" width="520" height="520"></canvas>
+<div class="scene">
+  <div class="goal-wrap">
+    <div class="goal-label" id="followBottleGoalLabel">هدف المتابعين</div>
+    <div class="bottle-container">
+      <svg class="liquid-svg" id="liquidSvg" width="520" height="520" viewBox="0 0 520 520" aria-hidden="true">
+        <defs>
+          <mask id="fgBottleLiquidMask" mask-type="luminance">
+            <image id="maskImage" x="0" y="0" width="520" height="520" preserveAspectRatio="xMidYMid meet"/>
+          </mask>
+          <linearGradient id="fgBottleWaveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#520000"/>
+            <stop offset="40%" style="stop-color:#c20000"/>
+            <stop offset="100%" style="stop-color:#ff0000"/>
+          </linearGradient>
+          <linearGradient id="fgBottleWaveGradientBack" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff0000"/>
+            <stop offset="40%" style="stop-color:#d70303"/>
+            <stop offset="100%" style="stop-color:#870000"/>
+          </linearGradient>
+        </defs>
+        <g mask="url(#fgBottleLiquidMask)">
+          <path id="fg-bottle-wave-back" fill="url(#fgBottleWaveGradientBack)" opacity="0.65"/>
+          <path id="fg-bottle-wave-front" fill="url(#fgBottleWaveGradient)" opacity="1"/>
+        </g>
+        <path id="fg-bottle-wave-surface-back" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" mask="url(#fgBottleLiquidMask)"/>
+        <path id="fg-bottle-wave-surface" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" mask="url(#fgBottleLiquidMask)"/>
+      </svg>
+      <img src="/obs-follow-goal/assets/bottle_shape.webp" alt="" class="bottle-shape" decoding="async" fetchpriority="high" width="512" height="512"/>
+      <div class="percentage-display" id="fg-bottle-percent"><span class="pct-text">0%</span></div>
+    </div>
+    <div class="goal-value" id="fg-bottle-counter" dir="ltr">0 / 100</div>
+  </div>
+</div>
+<script>
+(function(){
+  var params=new URLSearchParams(location.search);
+  var username=params.get('user')||'';
+  var goal=parseInt(params.get('goal'))||100;
+  var label=params.get('label')||'هدف المتابعين';
+  var color=params.get('color')||'E02519';
+  var current=0;
+  var W=520,H=520;
+
+  var labelEl=document.getElementById('followBottleGoalLabel');
+  var pctEl=document.querySelector('#fg-bottle-percent .pct-text');
+  var counterEl=document.getElementById('fg-bottle-counter');
+  var waveFront=document.getElementById('fg-bottle-wave-front');
+  var waveBack=document.getElementById('fg-bottle-wave-back');
+  var surfaceFront=document.getElementById('fg-bottle-wave-surface');
+  var surfaceBack=document.getElementById('fg-bottle-wave-surface-back');
+  var maskImageEl=document.getElementById('maskImage');
+
+  if(labelEl) labelEl.textContent=label;
+
+  if(color){
+    var r=parseInt(color.substring(0,2),16)||224;
+    var g=parseInt(color.substring(2,4),16)||37;
+    var b=parseInt(color.substring(4,6),16)||25;
+    var rDark=Math.round(r*.33),gDark=Math.round(g*.33),bDark=Math.round(b*.33);
+    var rMid=Math.round(r*.76),gMid=Math.round(g*.76),bMid=Math.round(b*.76);
+    if(labelEl) labelEl.style.background='linear-gradient(135deg,rgb('+rMid+','+gMid+','+bMid+'),rgb('+r+','+g+','+b+'))';
+    var stopsFront=document.querySelectorAll('#fgBottleWaveGradient stop');
+    if(stopsFront.length>=3){
+      stopsFront[0].style.stopColor='rgb('+rDark+','+gDark+','+bDark+')';
+      stopsFront[1].style.stopColor='rgb('+rMid+','+gMid+','+bMid+')';
+      stopsFront[2].style.stopColor='rgb('+r+','+g+','+b+')';
+    }
+    var stopsBack=document.querySelectorAll('#fgBottleWaveGradientBack stop');
+    if(stopsBack.length>=3){
+      stopsBack[0].style.stopColor='rgb('+r+','+g+','+b+')';
+      stopsBack[1].style.stopColor='rgb('+Math.round(r*.84)+','+Math.round(g*.84)+','+Math.round(b*.84)+')';
+      stopsBack[2].style.stopColor='rgb('+rDark+','+gDark+','+bDark+')';
+    }
+    if(pctEl) pctEl.style.background='linear-gradient(180deg,rgb('+r+','+g+','+b+') 0%,#ffffff 100%)';
+    if(counterEl) counterEl.style.color='rgb('+r+','+g+','+b+')';
+  }
+
+  function buildMask(){
+    var img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=function(){
+      var c=document.getElementById('maskCanvas');
+      var ctx=c.getContext('2d');
+      ctx.clearRect(0,0,W,H);
+      ctx.drawImage(img,0,0,W,H);
+      var data=ctx.getImageData(0,0,W,H);
+      var px=data.data;
+      for(var i=3;i<px.length;i+=4){
+        var a=px[i];
+        var v=a>30?255:0;
+        px[i-3]=v;px[i-2]=v;px[i-1]=v;px[i]=255;
+      }
+      ctx.putImageData(data,0,0);
+      maskImageEl.setAttribute('href',c.toDataURL('image/png'));
+    };
+    img.src='/obs-follow-goal/assets/bottle_shape.webp';
+  }
+  buildMask();
+
+  function makeWavePath(yBase,amplitude,freq,phase,isBack){
+    var pts=[];
+    var dir=isBack?-1:1;
+    for(var x=0;x<=W;x+=2){
+      var y=yBase+Math.sin((x/W)*Math.PI*freq+phase)*amplitude*dir;
+      y=Math.min(y,H);
+      pts.push((x===0?'M':'L')+x+','+y);
+    }
+    pts.push('L'+W+','+H);
+    pts.push('L0,'+H);
+    pts.push('Z');
+    return pts.join(' ');
+  }
+
+  var animPhase=0;
+  var currentPct=0;
+
+  function animate(){
+    animPhase+=0.04;
+    var targetPct=Math.min(1,goal>0?current/goal:0);
+    currentPct+=(targetPct-currentPct)*0.08;
+    if(Math.abs(currentPct-targetPct)<0.001) currentPct=targetPct;
+
+    var hasLiquid=currentPct>0.005;
+    var yBase=H-currentPct*(H-80);
+    var scaleAmp=currentPct;
+    var ampFront=(3+Math.abs(Math.sin(animPhase))*5)*scaleAmp;
+    var ampBack=(2+Math.abs(Math.cos(animPhase*.7))*4)*scaleAmp;
+
+    if(hasLiquid){
+      var frontD=makeWavePath(yBase,ampFront,2,animPhase,false);
+      var backD=makeWavePath(yBase+2,ampBack,2,animPhase+1.5,true);
+      if(waveFront) waveFront.setAttribute('d',frontD);
+      if(waveBack) waveBack.setAttribute('d',backD);
+      if(surfaceFront) surfaceFront.setAttribute('d',frontD);
+      if(surfaceBack) surfaceBack.setAttribute('d',backD);
+    }else{
+      if(waveFront) waveFront.removeAttribute('d');
+      if(waveBack) waveBack.removeAttribute('d');
+      if(surfaceFront) surfaceFront.removeAttribute('d');
+      if(surfaceBack) surfaceBack.removeAttribute('d');
+    }
+    requestAnimationFrame(animate);
+  }
+
+  function render(){
+    var pct=Math.min(100,goal>0?(current/goal)*100:0);
+    if(pctEl) pctEl.textContent=Math.round(pct)+'%';
+    if(counterEl) counterEl.textContent=current+' / '+goal;
+  }
+
+  async function check(){
+    try{
+      var r=await fetch('/api/tiktok/live/follower-goal-count/'+encodeURIComponent(username));
+      var d=await r.json();
+      if(d&&d.found){
+        current=Math.max(0,(d.count||0)-(d.base||0)+(d.offset||0));
+        render();
+      }
+    }catch(e){}
+  }
+
+  window._obs={set:function(v){current=v;render()},get:function(){return current}};
+  render();
+  animate();
+  if(username){check();setInterval(check,3000)}
+})();
+</script>
+</body>
+</html>

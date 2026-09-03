@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Top تكبيس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Cairo',sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:100vh;width:100vw}
+
+@keyframes goldShimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes ringGlow{0%,100%{box-shadow:0 0 8px var(--glow),inset 0 0 6px var(--glow)}50%{box-shadow:0 0 20px var(--glow),inset 0 0 14px var(--glow)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sparkle{0%{opacity:0;transform:scale(0) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(180deg)}100%{opacity:0;transform:scale(0) rotate(360deg)}}
+@keyframes scorePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.royal-container{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:20px;min-width:500px;
+}
+
+.rank-bar{
+  position:relative;display:flex;align-items:center;
+  border-radius:50px;overflow:visible;
+  animation:fadeInUp 0.5s ease backwards;
+  --glow:rgba(255,215,0,0.5);
+}
+.rank-bar:nth-child(1){animation-delay:0s}
+.rank-bar:nth-child(2){animation-delay:0.12s}
+.rank-bar:nth-child(3){animation-delay:0.24s}
+
+.rank-1{width:480px;height:80px}
+.rank-2,.rank-3{width:440px;height:72px}
+
+.bar-bg{position:absolute;inset:0;border-radius:50px;overflow:hidden}
+
+.rank-1 .bar-bg{
+  background:linear-gradient(90deg,#2a1500 0%,#6b3a00 5%,#b8860b 12%,#daa520 22%,#ffd700 32%,#fff4b0 40%,#ffd700 48%,#daa520 60%,#b8860b 74%,#6b3a00 88%,#2a1500 100%);
+  background-size:200% 100%;animation:goldShimmer 3.5s linear infinite;
+  border:2px solid #ffd700;box-shadow:0 0 18px rgba(255,215,0,0.45),inset 0 0 20px rgba(255,215,0,0.12);
+}
+.rank-1 .bar-bg::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.18) 0%,transparent 35%,rgba(0,0,0,0.15) 100%)}
+
+.rank-2 .bar-bg{
+  background:linear-gradient(90deg,#12121f 0%,#2a2a40 5%,#6a6a8a 12%,#9a9abc 22%,#c0c0d0 32%,#e0e0ee 40%,#c0c0d0 48%,#9a9abc 60%,#6a6a8a 74%,#2a2a40 88%,#12121f 100%);
+  background-size:200% 100%;animation:goldShimmer 4.5s linear infinite;
+  border:2px solid #b0b0c8;box-shadow:0 0 14px rgba(176,176,200,0.35),inset 0 0 18px rgba(176,176,200,0.08);
+}
+.rank-2 .bar-bg::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,transparent 35%,rgba(0,0,0,0.12) 100%)}
+
+.rank-3 .bar-bg{
+  background:linear-gradient(90deg,#120000 0%,#400808 5%,#8b1a1a 12%,#b22222 22%,#cc3333 32%,#ff5555 40%,#cc3333 48%,#b22222 60%,#8b1a1a 74%,#400808 88%,#120000 100%);
+  background-size:200% 100%;animation:goldShimmer 4.5s linear infinite;
+  border:2px solid #cc3333;box-shadow:0 0 14px rgba(204,51,51,0.4),inset 0 0 18px rgba(204,51,51,0.08);
+}
+.rank-3 .bar-bg::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.1) 0%,transparent 35%,rgba(0,0,0,0.15) 100%)}
+
+.rank-badge{
+  position:absolute;right:60px;top:50%;transform:translateY(-50%);
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;z-index:10;border:2px solid;
+}
+.rank-1 .rank-badge{background:linear-gradient(135deg,#8b6914,#ffd700,#8b6914);color:#2a1500;border-color:#ffd700;box-shadow:0 0 10px rgba(255,215,0,0.5)}
+.rank-2 .rank-badge{background:linear-gradient(135deg,#555,#b0b0c8,#555);color:#12121f;border-color:#b0b0c8;box-shadow:0 0 8px rgba(176,176,200,0.4)}
+.rank-3 .rank-badge{background:linear-gradient(135deg,#6b0000,#cc3333,#6b0000);color:#fff;border-color:#cc3333;box-shadow:0 0 8px rgba(204,51,51,0.4)}
+
+.avatar-area{position:absolute;right:-8px;top:50%;transform:translateY(-50%);z-index:10}
+.avatar-outer{position:relative;display:flex;align-items:center;justify-content:center}
+.rank-1 .avatar-outer{width:82px;height:82px}
+.rank-2 .avatar-outer{width:72px;height:72px}
+.rank-3 .avatar-outer{width:66px;height:66px}
+
+.avatar-ring{position:absolute;inset:0;border-radius:50%;border:3px solid;animation:ringGlow 3s ease-in-out infinite}
+.rank-1 .avatar-ring{border-color:#ffd700;--glow:rgba(255,215,0,0.5)}
+.rank-2 .avatar-ring{border-color:#b0b0c8;--glow:rgba(176,176,200,0.4)}
+.rank-3 .avatar-ring{border-color:#cc3333;--glow:rgba(204,51,51,0.4)}
+
+.avatar-img{position:relative;z-index:2;border-radius:50%;object-fit:cover;background:#1a1a1a}
+.rank-1 .avatar-img{width:72px;height:72px;border:3px solid rgba(255,215,0,0.35)}
+.rank-2 .avatar-img{width:62px;height:62px;border:3px solid rgba(255,255,255,0.12)}
+.rank-3 .avatar-img{width:56px;height:56px;border:3px solid rgba(255,255,255,0.12)}
+
+.crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:18px;z-index:15;animation:crownFloat 2.5s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,215,0,0.7))}
+
+.content{position:absolute;left:50px;right:80px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;z-index:5}
+.player-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-1 .player-name{font-size:16px;background:linear-gradient(90deg,#fff 20%,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 4px rgba(255,215,0,0.35))}
+.rank-2 .player-name{font-size:14px;color:#d8d8e8;text-shadow:0 0 6px rgba(176,176,200,0.25)}
+.rank-3 .player-name{font-size:14px;color:#ffcccc;text-shadow:0 0 6px rgba(204,51,51,0.25)}
+
+.score-row{display:flex;align-items:center;gap:5px}
+.heart-icon{font-size:13px}
+.rank-1 .heart-icon{font-size:15px;animation:scorePulse 1.5s ease-in-out infinite}
+.score-num{font-size:15px;font-weight:900}
+.rank-1 .score-num{font-size:18px;color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,0.5)}
+.rank-2 .score-num{color:#b0b0c8;text-shadow:0 0 6px rgba(176,176,200,0.3)}
+.rank-3 .score-num{color:#ff6666;text-shadow:0 0 6px rgba(204,51,51,0.3)}
+
+.sparkle{position:absolute;border-radius:50%;pointer-events:none;animation:sparkle 2.5s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<div class="royal-container" id="container"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const username = params.get('user') || '';
+const container = document.getElementById('container');
+
+const DEMO = [
+  {nickname:'ملك الروق',avatarUrl:'',likeCount:98400},
+  {nickname:'مهاجر العزوز',avatarUrl:'',likeCount:71200},
+  {nickname:'ريان البوان',avatarUrl:'',likeCount:54600}
+];
+
+const RANK_STYLES = {
+  1:{ornament:'#ffd700',spark:'#ffd700'},
+  2:{ornament:'#b0b0c8',spark:'#c0c0d0'},
+  3:{ornament:'#cc3333',spark:'#ff6666'}
+};
+
+function fmt(n){
+  if(n>=1e6)return(n/1e6).toFixed(1)+'M';
+  if(n>=1e3)return(n/1e3).toFixed(1)+'K';
+  return n.toString();
+}
+
+function avatarProxy(url){
+  if(!url)return '';
+  return '/api/tiktok/avatar-proxy?url='+encodeURIComponent(url);
+}
+
+function sparkles(count,color){
+  let h='';
+  for(let i=0;i<count;i++){
+    const t=10+Math.random()*80;
+    const l=5+Math.random()*55;
+    const dur=1.5+Math.random()*2;
+    const del=Math.random()*3;
+    const sz=2+Math.random()*3;
+    h+=`<div class="sparkle" style="top:${t}%;left:${l}%;width:${sz}px;height:${sz}px;background:${color};animation-duration:${dur}s;animation-delay:-${del}s"></div>`;
+  }
+  return h;
+}
+
+function renderPlayers(list){
+  container.innerHTML='';
+  list.slice(0,3).forEach((p,i)=>{
+    const rank=i+1;
+    const s=RANK_STYLES[rank];
+    const av=avatarProxy(p.avatarUrl)||'';
+    const fb='https://ui-avatars.com/api/?name='+encodeURIComponent(p.nickname||'?')+'&background=222&color=fff&size=200';
+
+    const bar=document.createElement('div');
+    bar.className='rank-bar rank-'+rank;
+    bar.style.setProperty('--oc',s.ornament);
+
+    bar.innerHTML=`
+      <div class="bar-bg"></div>
+      <div class="rank-badge">${rank}</div>
+      <div class="avatar-area">
+        <div class="avatar-outer">
+          <div class="avatar-ring"></div>
+          ${rank===1?'<div class="crown">👑</div>':''}
+          <img class="avatar-img" src="${av||fb}" onerror="this.src='${fb}'" alt="">
+        </div>
+      </div>
+      <div class="content">
+        <div class="player-name">${p.nickname||p.uniqueId||'---'}</div>
+        <div class="score-row">
+          <span class="heart-icon">❤️</span>
+          <span class="score-num">${fmt(p.likeCount||0)}</span>
+        </div>
+      </div>
+      ${sparkles(4,s.spark)}
+    `;
+    container.appendChild(bar);
+  });
+}
+
+async function fetchData(){
+  if(!username)return DEMO;
+  try{
+    const r=await fetch('/api/tiktok/live/top-likers/'+username);
+    const d=await r.json();
+    if(d.found&&d.topLikers&&d.topLikers.length>=1)return d.topLikers.slice(0,3);
+  }catch(e){}
+  return DEMO;
+}
+
+async function update(){
+  const data=await fetchData();
+  renderPlayers(data);
+}
+
+update();
+if(username)setInterval(update,5000);
+</script>
+</body>
+</html>

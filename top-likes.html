@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurdistan — تصنيفات المراكز</title>
+<link rel="icon" type="image/png" href="/preview-bg.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#080E10;color:#fff;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 20%,rgba(224,37,25,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(78,205,196,.06) 0%,transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(153,102,255,.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+.container{max-width:1000px;margin:0 auto;padding:24px;position:relative;z-index:1}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:#888;text-decoration:none;font-size:13px;margin-bottom:16px;transition:color .2s}
+.back-link:hover{color:#E02519}
+h1{text-align:center;margin-bottom:20px;color:#E02519;font-family:'Orbitron',sans-serif;letter-spacing:0.05em;font-size:22px}
+.overlays-grid{display:flex;flex-direction:column;gap:20px}
+.overlay-card{background:linear-gradient(135deg,rgba(13,17,23,.95),rgba(15,20,30,.95));border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;margin-bottom:20px;backdrop-filter:blur(10px);transition:all .3s;position:relative;overflow:hidden}
+.overlay-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(224,37,25,.5),transparent)}
+.overlay-card:hover{border-color:rgba(224,37,25,.2);box-shadow:0 4px 30px rgba(224,37,25,.1)}
+.medium-width{max-width:820px;margin:0 auto}
+.overlay-card h3{font-size:15px;font-weight:700;color:#E02519;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.top-likes-widget-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.top-likes-widget-head h3{font-size:15px;font-weight:700;color:#E02519;display:flex;align-items:center;gap:8px;margin-bottom:0}
+.top-likes-reduction-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top-likes-reduction-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.top-likes-reduction-label{font-size:12px;font-weight:600;color:#aaa}
+.top-likes-reduction-toggle input{position:absolute;opacity:0;width:0;height:0}
+.top-likes-reduction-switch{width:40px;height:22px;border-radius:11px;background:rgba(255,255,255,.15);position:relative;transition:all .2s;flex-shrink:0}
+.top-likes-reduction-switch::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;transition:all .2s}
+.top-likes-reduction-toggle input:checked + .top-likes-reduction-switch{background:#E02519}
+.top-likes-reduction-toggle input:checked + .top-likes-reduction-switch::after{right:20px}
+.top-likes-reduction-slider{flex:1;min-width:120px;accent-color:#E02519;height:6px;border-radius:3px}
+.top-likes-reduction-percent-wrap{display:flex;align-items:center;gap:6px;position:relative}
+.top-likes-reduction-help-btn{background:none;border:none;color:#4ECDC4;font-size:13px;cursor:pointer;padding:4px;transition:all .2s}
+.top-likes-reduction-help-btn:hover{transform:scale(1.15)}
+.top-likes-reduction-value{font-size:13px;font-weight:700;color:#fff;min-width:36px;text-align:center;background:rgba(224,37,25,.12);border:1px solid rgba(224,37,25,.3);border-radius:8px;padding:4px 8px}
+.top-likes-reduction-help-popover{position:absolute;top:calc(100% + 8px);left:0;right:0;background:#131a24;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;font-size:12px;line-height:1.7;color:#ddd;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:20}
+.top-likes-reduction-help-popover[hidden]{display:none}
+.overlay-actions-bar{margin-bottom:16px}
+.overlay-url-container{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(13,17,23,.9),rgba(20,25,35,.9));border:1px solid rgba(78,205,196,.2);border-radius:12px;padding:8px;position:relative;overflow:hidden}
+.overlay-url-container::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(78,205,196,.1),transparent);animation:shimmer 3s infinite}
+@keyframes shimmer{0%{left:-100%}100%{left:100%}}
+.btn-settings,.btn-reset{background:rgba(255,255,255,.06);color:#aaa;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.btn-settings:hover{color:#4ECDC4;border-color:rgba(78,205,196,.4)}
+.btn-reset:hover{color:#E02519;border-color:rgba(224,37,25,.4)}
+.overlay-url{flex:1;background:transparent;border:none;color:#fff;font-family:inherit;font-size:12px;outline:none;text-overflow:ellipsis;min-width:0}
+.btn-copy{background:linear-gradient(135deg,#E02519,#ff6b5a);color:#fff;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;transition:all .2s}
+.btn-copy:hover{transform:scale(1.05)}
+.overlay-preview{background:linear-gradient(135deg,#000,#111);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08);position:relative;transition:all .3s}
+.overlay-preview.large{min-height:300px}
+.overlay-preview.loaded{border-color:rgba(255,255,255,.14)}
+.overlay-preview iframe{width:100%;height:500px;border:none;display:block}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 4px 20px rgba(34,197,94,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-5px)}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="/" class="back-link"><i class="fas fa-arrow-right"></i> العودة</a>
+<h1><i class="fas fa-trophy"></i> تصنيفات المراكز</h1>
+
+<div id="topLikesView" class="view">
+        
+        <div class="overlays-grid">
+            <!-- Top Likes Card -->
+            <div class="overlay-card medium-width">
+                <div class="top-likes-widget-head">
+                    <h3 data-i18n="top.topLikesWidget"> تصنيف الإعجابات</h3>
+                    <div class="top-likes-reduction-bar" id="topLikesReductionBar">
+                        <label class="top-likes-reduction-toggle" title="التخفيض التلقائي">
+                            <span class="top-likes-reduction-label" data-i18n="top.autoReductionTitle">التخفيض التلقائي</span>
+                            <input type="checkbox" id="topLikesAutoReductionEnabled" onchange="onTopLikesReductionControlChange()">
+                            <span class="top-likes-reduction-switch" aria-hidden="true"></span>
+                        </label>
+                        <input type="range" class="top-likes-reduction-slider" id="topLikesAutoReductionPercent" min="1" max="50" value="10" oninput="onTopLikesReductionControlChange()">
+                        <div class="top-likes-reduction-percent-wrap">
+                            <button type="button" class="top-likes-reduction-help-btn" id="topLikesReductionHelpBtn" onclick="toggleTopLikesReductionHelp(event)" aria-label="شرح التخفيض التلقائي" aria-expanded="false" aria-controls="topLikesReductionHelpPopover">
+                                <i class="fas fa-question-circle" aria-hidden="true"></i>
+                            </button>
+                            <span class="top-likes-reduction-value" id="topLikesAutoReductionValue">10%</span>
+                            <div class="top-likes-reduction-help-popover" id="topLikesReductionHelpPopover" role="tooltip" hidden="">
+                                <p data-i18n="top.autoReductionHelpText">يتم خصم النسبة المحددة من نقاط جميع المتصدرين كل 10 ثوانٍ.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Container للرابط وزر الإعدادات -->
+                <div class="overlay-actions-bar">
+                    <div class="overlay-url-container">
+                        <!-- زر الإعدادات وزر Reset -->
+                        <button class="btn-settings" id="topLikesSettingsBtn" onclick="openThemeSettings()" data-i18n-title="common.settingsDesign" title="إعدادات التصميم">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="btn-reset" id="topLikesResetBtn" onclick="resetTopLikes()" data-i18n-title="common.resetPositions" title="إعادة تعيين المراكز">
+                            <i class="fas fa-redo"></i> اعادة تعيين
+                        </button>
+                        <input type="text" readonly="" class="overlay-url" id="topLikesOverlayUrl" value="loading...">
+                        <button class="btn-copy" onclick="copyTopLikesUrl('topLikesOverlayUrl')" data-i18n="common.copy">نسخ</button>
+                    </div>
+                </div>
+                
+                <div class="overlay-preview large loaded">
+                    <iframe id="topLikesPreview" frameborder="0" data-src="/widgets/top-likes/index.html?mock=1" data-loaded="true" src="https://tikoverlay.live/widgets/top-likes/index.html?v=5.0&amp;uid=2ac22849-dcd7-439b-806c-ad1f3d14404c"></iframe>
+                </div>
+            </div>
+            
+            <!-- Top Gifters Card -->
+            <div class="overlay-card medium-width">
+                <h3 data-i18n="top.topGiftersWidget"> تصنيف الهدايا</h3>
+                
+                <!-- Container للرابط وزر الإعدادات -->
+                <div class="overlay-actions-bar">
+                    <div class="overlay-url-container">
+                        <!-- زر الإعدادات وزر Reset -->
+                        <button class="btn-settings" id="topGiftersSettingsBtn" onclick="openTopGiftersThemeSettings()" data-i18n-title="common.settingsDesign" title="إعدادات التصميم">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="btn-reset" id="topGiftersResetBtn" onclick="resetTopGifters()" data-i18n-title="common.resetPositions" title="إعادة تعيين المراكز">
+                            <i class="fas fa-redo"></i> اعادة تعيين
+                        </button>
+                        <input type="text" readonly="" class="overlay-url" id="topGiftersOverlayUrl" value="loading...">
+                        <button class="btn-copy" onclick="copyTopGiftersUrl('topGiftersOverlayUrl')" data-i18n="common.copy">نسخ</button>
+                    </div>
+                </div>
+                
+                <div class="overlay-preview large loaded">
+                    <iframe id="topGiftersPreview" frameborder="0" data-src="/widgets/top-gifters/index.html?mock=1" data-loaded="true" src="https://tikoverlay.live/widgets/top-gifters/index.html?v=5.0&amp;uid=2ac22849-dcd7-439b-806c-ad1f3d14404c"></iframe>
+                </div>
+            </div>
+
+            <!-- Top Combined (Likes + Gifters) Card -->
+            <div class="overlay-card medium-width">
+                <h3 data-i18n="top.topCombinedWidget"> تصنيف اللايكات والهدايا (رابط واحد)</h3>
+                <div class="overlay-actions-bar">
+                    <div class="overlay-url-container">
+                        <button class="btn-settings" id="topCombinedSettingsBtn" onclick="openTopCombinedThemeSettings()" data-i18n-title="common.settingsDesign" title="إعدادات التصميم">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <input type="text" readonly="" class="overlay-url" id="topCombinedOverlayUrl" value="loading...">
+                        <button class="btn-copy" onclick="copyTopCombinedUrl('topCombinedOverlayUrl')" data-i18n="common.copy">نسخ</button>
+                    </div>
+                </div>
+                <div class="overlay-preview large loaded">
+                    <iframe id="topCombinedPreview" frameborder="0" data-src="/widgets/top-combined/index.html?mock=1" data-loaded="false" src=""></iframe>
+                </div>
+            </div>
+
+            <!-- Top 20 Supporters Card -->
+            <div class="overlay-card medium-width">
+                <h3 data-i18n="top.top20SupportersWidget"> تصنيف افضل 20 داعم</h3>
+                <div class="overlay-actions-bar">
+                    <div class="overlay-url-container">
+                        <input type="text" readonly="" class="overlay-url" id="topSupportersOverlayUrl" value="loading...">
+                        <button class="btn-copy" onclick="copyTopSupportersUrl('topSupportersOverlayUrl')" data-i18n="common.copy">نسخ</button>
+                    </div>
+                </div>
+                <div class="overlay-preview large loaded">
+                    <iframe id="topSupportersPreview" frameborder="0" data-src="/widgets/top-supporters/index.html?mock=1" data-loaded="false" src=""></iframe>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Theme Settings Modal -->
+        <!-- Modal Overlay (خارج الـ modal) -->
+        
+        <!-- Top Gifters Theme Settings Modal -->
+        <!-- Top Gifters Modal Overlay -->
+        
+        <!-- Top Combined Theme Settings Modal -->
+        
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+function onTopLikesReductionControlChange(){
+  const enabled=document.getElementById('topLikesAutoReductionEnabled').checked;
+  const pct=parseInt(document.getElementById('topLikesAutoReductionPercent').value,10);
+  document.getElementById('topLikesAutoReductionValue').textContent=pct+'%';
+  const slider=document.getElementById('topLikesAutoReductionPercent');
+  slider.disabled=!enabled;
+  slider.style.opacity=enabled?'1':'.4';
+  showToast(enabled?'تم تفعيل التخفيض التلقائي ('+pct+'% لكل 10 ثوانٍ)':'تم إيقاف التخفيض التلقائي');
+}
+
+function toggleTopLikesReductionHelp(event){
+  event.stopPropagation();
+  const pop=document.getElementById('topLikesReductionHelpPopover');
+  const btn=document.getElementById('topLikesReductionHelpBtn');
+  const open=pop.hasAttribute('hidden');
+  if(open){pop.removeAttribute('hidden');btn.setAttribute('aria-expanded','true')}
+  else{pop.setAttribute('hidden','');btn.setAttribute('aria-expanded','false')}
+}
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.top-likes-reduction-percent-wrap')){
+    document.getElementById('topLikesReductionHelpPopover').setAttribute('hidden','');
+    document.getElementById('topLikesReductionHelpBtn').setAttribute('aria-expanded','false');
+  }
+});
+
+function copyTopLikesUrl(inputId){
+  const val=document.getElementById(inputId).value;
+  if(navigator.clipboard){navigator.clipboard.writeText(val).then(()=>showToast('تم نسخ الرابط'))}
+  else{const el=document.createElement('textarea');el.value=val;document.body.appendChild(el);el.select();document.execCommand('copy');el.remove();showToast('تم نسخ الرابط')}
+}
+const copyTopGiftersUrl=copyTopLikesUrl;
+const copyTopCombinedUrl=copyTopLikesUrl;
+const copyTopSupportersUrl=copyTopLikesUrl;
+
+function openThemeSettings(){
+  showToast('إعدادات التصميم: اضغط رمز العين بجانب كل ترتيب لمعاينته');
+}
+const openTopGiftersThemeSettings=openThemeSettings;
+const openTopCombinedThemeSettings=openThemeSettings;
+
+function resetTopLikes(){
+  showToast('تم إعادة تعيين مراكز الإعجابات');
+}
+function resetTopGifters(){
+  showToast('تم إعادة تعيين مراكز الهدايا');
+}
+
+(async function init(){
+  document.getElementById('topLikesOverlayUrl').value=location.origin+'/obs-top-likers/overlay-ranking.html';
+  document.getElementById('topGiftersOverlayUrl').value=location.origin+'/obs-top-donors/index.html';
+  document.getElementById('topCombinedOverlayUrl').value=location.origin+'/obs-top-donors/index.html';
+  document.getElementById('topSupportersOverlayUrl').value=location.origin+'/obs-top-donors/index.html';
+  onTopLikesReductionControlChange();
+})();
+</script>
+</body>
+</html>

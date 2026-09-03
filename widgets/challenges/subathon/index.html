@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subathon</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.subathon{opacity:0;transition:all .5s ease;text-align:center}
+.subathon.show{opacity:1}
+.timer-ring{position:relative;width:220px;height:220px;margin:0 auto}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:8}
+.timer-ring .bg{stroke:rgba(255,255,255,.08)}
+.timer-ring .progress{stroke:#06b6d4;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 10px rgba(6,182,212,.5))}
+.timer-ring .progress.danger{stroke:#ef4444;filter:drop-shadow(0 0 10px rgba(239,68,68,.5))}
+.timer-display{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-display .time{font-size:42px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.timer-display .label{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
+.events{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.event{background:rgba(0,0,0,.6);padding:6px 14px;border-radius:20px;font-size:11px;color:rgba(255,255,255,.7);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;opacity:0;transform:translateY(10px);transition:all .3s}
+.event.show{opacity:1;transform:translateY(0)}
+.event .ev-icon{font-size:14px}
+.event .ev-time{color:#06b6d4;font-weight:700}
+.event .ev-time.neg{color:#ef4444}
+@keyframes ringPulse{0%,100%{filter:drop-shadow(0 0 10px rgba(6,182,212,.5))}50%{filter:drop-shadow(0 0 20px rgba(6,182,212,.8))}}
+</style>
+</head>
+<body>
+<div class="subathon" id="subathon">
+  <div class="timer-ring">
+    <svg width="220" height="220" viewBox="0 0 220 220">
+      <circle class="bg" cx="110" cy="110" r="100"/>
+      <circle class="progress" id="progress" cx="110" cy="110" r="100" stroke-dasharray="628.32" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-display">
+      <div class="time" id="time">60:00</div>
+      <div class="label">متبقي</div>
+    </div>
+  </div>
+  <div class="events" id="events"></div>
+</div>
+<script>
+let s={time:3600,maxTime:3600,running:false};
+const params=new URLSearchParams(location.search);
+const isMock=params.get('mock')==='1';
+const CIRC=628.32;
+
+function updateUI(){
+  const h=Math.floor(s.time/3600),m=Math.floor((s.time%3600)/60),sec=s.time%60;
+  document.getElementById('time').textContent=h>0?h+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  const pct=Math.max(0,s.time/s.maxTime);
+  document.getElementById('progress').style.strokeDashoffset=CIRC*(1-pct);
+  document.getElementById('progress').classList.toggle('danger',s.time<=60);
+}
+
+function addEvent(icon,text,time,positive){
+  const el=document.createElement('div');
+  el.className='event';
+  el.innerHTML='<span class="ev-icon">'+icon+'</span><span>'+text+'</span><span class="ev-time '+(positive?'':'neg')+'">'+(positive?'+':'')+time+'ث</span>';
+  document.getElementById('events').prepend(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300);},3000);
+}
+
+setInterval(()=>{
+  if(s.running&&s.time>0){s.time--;updateUI();}
+  if(s.time<=0)s.running=false;
+},1000);
+
+async function loadSettings(){
+  try{
+    const r=await fetch('/api/challenges/load');
+    const data=await r.json();
+    if(data.settings&&data.settings.subathon){
+      const sub=data.settings.subathon;
+      s.maxTime=sub.startDuration||3600;
+      s.time=s.maxTime;
+    }
+    updateUI();document.getElementById('subathon').classList.add('show');
+  }catch(e){document.getElementById('subathon').classList.add('show');}
+}
+
+if(isMock){
+  s.time=300;s.maxTime=3600;s.running=true;
+  updateUI();document.getElementById('subathon').classList.add('show');
+  setInterval(()=>{addEvent('❤️','مستخدم1',30,true);},4000);
+  setInterval(()=>{addEvent('💎','مستخدم2',5,true);},6000);
+} else {
+  loadSettings();
+  const evtSource=new EventSource('/api/challenges/events');
+  evtSource.onmessage=function(e){
+    try{
+      const d=JSON.parse(e.data);
+      if(d.type==='subathon_update'){s.time=d.time||0;s.maxTime=d.maxTime||s.maxTime;updateUI();}
+      if(d.type==='subathon_event'){
+        const pos=d.positive!==false;
+        s.time=Math.max(0,s.time+(pos?d.time:-d.time));
+        if(s.time>s.maxTime)s.maxTime=s.time;
+        addEvent(d.icon||'⚡',d.user||'?',Math.abs(d.time),pos);
+        updateUI();
+      }
+      if(d.type==='subathon_control'){
+        if(d.action==='start')s.running=true;
+        if(d.action==='reset'){s.time=s.maxTime;s.running=false;updateUI();}
+        if(d.action==='add'){s.time+=d.minutes*60;if(s.time>s.maxTime)s.maxTime=s.time;updateUI();}
+        if(d.action==='sub'){s.time=Math.max(0,s.time-d.minutes*60);updateUI();}
+      }
+    }catch(ex){}
+  };
+}
+</script>
+</body>
+</html>

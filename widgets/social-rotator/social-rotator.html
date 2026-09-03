@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Rotator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+
+.rotator{position:relative;display:flex;align-items:center;gap:14px;padding:14px 24px;border-radius:14px;opacity:0;transition:all .5s cubic-bezier(.4,0,.2,1);transform:scale(.9);overflow:hidden}
+.rotator.show{opacity:1;transform:scale(1)}
+.rotator.hiding{opacity:0;transform:scale(.9);transition:all .4s ease}
+.rotator.dir-vertical{flex-direction:column;gap:10px;padding:18px 20px}
+
+.rotator.bg-blur{background:rgba(0,0,0,.7);backdrop-filter:blur(16px);border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-solid{background:rgba(0,0,0,.9);border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-gradient{background:linear-gradient(135deg,rgba(26,5,51,.8),rgba(13,26,74,.8),rgba(10,42,26,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-glass{background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15)}
+.rotator.bg-aurora{background:linear-gradient(135deg,rgba(10,42,26,.8),rgba(26,5,51,.8),rgba(13,26,74,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-sunset{background:linear-gradient(135deg,rgba(42,26,10,.8),rgba(26,10,42,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-ocean{background:linear-gradient(135deg,rgba(10,26,42,.8),rgba(10,42,42,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-fire{background:linear-gradient(135deg,rgba(42,10,10,.8),rgba(42,26,10,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-matrix{background:linear-gradient(135deg,rgba(0,20,0,.8),rgba(0,40,0,.8));border:1px solid #0f033}
+.rotator.bg-galaxy{background:linear-gradient(135deg,rgba(10,0,42,.8),rgba(42,0,26,.8),rgba(0,26,42,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-candy{background:linear-gradient(135deg,rgba(42,10,42,.8),rgba(10,42,42,.8));border:1px solid var(--border-color,#E02519)33}
+.rotator.bg-none{background:transparent;border:none}
+
+.rotator::before{content:'';position:absolute;inset:-2px;border-radius:16px;padding:2px;background:linear-gradient(135deg,var(--border-color),transparent 40%,transparent 60%,var(--border-color));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.5;pointer-events:none}
+.rotator.design-neon-border::before{opacity:1;animation:borderPulse 2s ease-in-out infinite}
+.rotator.design-hologram::before{opacity:1;animation:hologramBorder 3s linear infinite}
+.rotator.design-cyber::before{opacity:1;animation:cyberScan 2s ease-in-out infinite}
+@keyframes borderPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes hologramBorder{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes cyberScan{0%{opacity:.3;filter:hue-rotate(0deg)}50%{opacity:1;filter:hue-rotate(180deg)}100%{opacity:.3;filter:hue-rotate(360deg)}}
+
+.rotator.design-gradient .name{background:linear-gradient(90deg,var(--platform-color),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rotator.design-glow{box-shadow:0 0 40px var(--platform-color-glow)}
+.rotator.design-neon .icon-wrap{box-shadow:0 0 15px var(--platform-color);border:2px solid var(--platform-color)}
+.rotator.design-neon .name{color:var(--platform-color);text-shadow:0 0 10px var(--platform-color)}
+.rotator.design-glass .icon-wrap{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2)}
+.rotator.design-hologram{animation:hologramFlicker 4s ease-in-out infinite}
+.rotator.design-hologram .name{text-shadow:0 0 8px var(--platform-color),0 0 20px var(--platform-color)}
+.rotator.design-hologram .icon-wrap{animation:hologramPulse 2s ease-in-out infinite}
+.rotator.design-cyber .name{font-family:monospace;letter-spacing:2px;text-shadow:0 0 5px #0f0;color:#0f0}
+.rotator.design-cyber .label{text-shadow:0 0 5px #0f0}
+.rotator.design-cyber .icon-wrap{border:2px solid #0f0;box-shadow:0 0 10px #0f0,inset 0 0 10px rgba(0,255,0,.1)}
+@keyframes hologramFlicker{0%,100%{opacity:1}5%{opacity:.8}10%{opacity:1}15%{opacity:.6}20%{opacity:1}}
+@keyframes hologramPulse{0%,100%{filter:hue-rotate(0deg) brightness(1)}50%{filter:hue-rotate(90deg) brightness(1.3)}}
+
+.user-avatar{width:48px;height:48px;border-radius:50%;border:2px solid var(--platform-color);object-fit:cover;flex-shrink:0}
+.icon-wrap{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-wrap::before{content:'';position:absolute;inset:-4px;border-radius:12px;opacity:.2;animation:iconPulse 2s ease-in-out infinite}
+.icon-wrap .icon{font-size:22px;z-index:1}
+
+.text{display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.label{font-size:10px;color:rgba(255,255,255,.5);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.name{font-size:16px;color:#fff;font-weight:800;white-space:nowrap}
+.followers{font-size:11px;color:rgba(255,255,255,.4);font-weight:600}
+
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:14px}
+.particles span{position:absolute;border-radius:50%;opacity:0;animation:particle var(--dur,2s) ease-out infinite}
+
+.stars-container{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.star{position:absolute;background:var(--star-color,#fff);border-radius:50%;opacity:0;animation:starMove var(--star-dur,3s) linear infinite}
+
+@keyframes iconPulse{0%,100%{transform:scale(1);opacity:.2}50%{transform:scale(1.3);opacity:.3}}
+@keyframes particle{0%{transform:translateY(0) scale(0);opacity:0}20%{opacity:.8;transform:scale(1)}100%{transform:translateY(-60px) scale(0);opacity:0}}
+@keyframes starMove{0%{transform:translateY(100vh) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) translateX(var(--star-drift,20px));opacity:0}}
+
+/* === 31 ANIMATIONS === */
+.anim-slide .inner{animation:aSlide var(--spd,.5s) ease-out both}
+@keyframes aSlide{0%{transform:translateX(80px);opacity:0}100%{transform:translateX(0);opacity:1}}
+
+.anim-slideRight .inner{animation:aSlideR var(--spd,.5s) ease-out both}
+@keyframes aSlideR{0%{transform:translateX(-80px);opacity:0}100%{transform:translateX(0);opacity:1}}
+
+.anim-slideUp .inner{animation:aSlideU var(--spd,.5s) ease-out both}
+@keyframes aSlideU{0%{transform:translateY(60px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+.anim-slideDown .inner{animation:aSlideD var(--spd,.5s) ease-out both}
+@keyframes aSlideD{0%{transform:translateY(-60px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+.anim-bounce .inner{animation:aBounce var(--spd,.6s) cubic-bezier(.4,0,.2,1) both}
+@keyframes aBounce{0%{transform:scale(0);opacity:0}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+.anim-elastic .inner{animation:aElastic var(--spd,.8s) cubic-bezier(.68,-.55,.265,1.55) both}
+@keyframes aElastic{0%{transform:scale(0)}60%{transform:scale(1.2)}80%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+
+.anim-bounceIn .inner{animation:aBounceIn var(--spd,.6s) cubic-bezier(.4,0,.2,1) both}
+@keyframes aBounceIn{0%{transform:translateY(-40px) scale(.8);opacity:0}50%{transform:translateY(5px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
+
+.anim-flip .inner{animation:aFlip var(--spd,.7s) ease-out both}
+@keyframes aFlip{0%{transform:perspective(400px) rotateY(-90deg);opacity:0}40%{transform:perspective(400px) rotateY(10deg)}70%{transform:perspective(400px) rotateY(-5deg)}100%{transform:perspective(400px) rotateY(0);opacity:1}}
+
+.anim-flipX .inner{animation:aFlipX var(--spd,.7s) ease-out both}
+@keyframes aFlipX{0%{transform:perspective(400px) rotateX(-90deg);opacity:0}40%{transform:perspective(400px) rotateX(10deg)}70%{transform:perspective(400px) rotateX(-5deg)}100%{transform:perspective(400px) rotateX(0);opacity:1}}
+
+.anim-zoomIn .inner{animation:aZoomIn var(--spd,.5s) cubic-bezier(.4,0,.2,1) both}
+@keyframes aZoomIn{0%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:1}}
+
+.anim-zoomOut .inner{animation:aZoomOut var(--spd,.5s) cubic-bezier(.4,0,.2,1) both}
+@keyframes aZoomOut{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+
+.anim-rotateIn .inner{animation:aRotIn var(--spd,.7s) ease-out both}
+@keyframes aRotIn{0%{transform:rotate(-200deg) scale(.5);opacity:0}100%{transform:rotate(0) scale(1);opacity:1}}
+
+.anim-rotateOut .inner{animation:aRotOut var(--spd,.7s) ease-out both}
+@keyframes aRotOut{0%{transform:rotate(200deg) scale(.5);opacity:0}100%{transform:rotate(0) scale(1);opacity:1}}
+
+.anim-swing .inner{animation:aSwing var(--spd,.8s) ease-out both;transform-origin:top center}
+@keyframes aSwing{0%{transform:rotate(-15deg);opacity:0}25%{transform:rotate(10deg)}50%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}100%{transform:rotate(0);opacity:1}}
+
+.anim-tada .inner{animation:aTada var(--spd,.8s) ease-out both}
+@keyframes aTada{0%{transform:scale(1) rotate(0);opacity:0}10%,20%{transform:scale(.9) rotate(-3deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(3deg)}40%,60%,80%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+
+.anim-wobble .inner{animation:aWobble var(--spd,.8s) ease-out both}
+@keyframes aWobble{0%{transform:translateX(0);opacity:0}15%{transform:translateX(-25px) rotate(-5deg)}30%{transform:translateX(20px) rotate(3deg)}45%{transform:translateX(-15px) rotate(-3deg)}60%{transform:translateX(10px) rotate(2deg)}75%{transform:translateX(-5px) rotate(-1deg)}100%{transform:translateX(0);opacity:1}}
+
+.anim-jello .inner{animation:aJello var(--spd,.8s) ease-out both}
+@keyframes aJello{0%{transform:skewX(0) skewY(0);opacity:0}15%{transform:skewX(-12deg) skewY(-12deg)}30%{transform:skewX(8deg) skewY(8deg)}45%{transform:skewX(-5deg) skewY(-5deg)}60%{transform:skewX(3deg) skewY(3deg)}75%{transform:skewX(-2deg) skewY(-1deg)}100%{transform:skewX(0) skewY(0);opacity:1}}
+
+.anim-pulse .inner{animation:aPulse var(--spd,.6s) ease-out both}
+@keyframes aPulse{0%{transform:scale(0.5);opacity:0}50%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+.anim-flash .inner{animation:aFlash var(--spd,.6s) ease-out both}
+@keyframes aFlash{0%,50%,100%{opacity:0;transform:scale(.9)}25%,75%{opacity:1;transform:scale(1.1)}}
+
+.anim-shakeX .inner{animation:aShakeX var(--spd,.6s) ease-out both}
+@keyframes aShakeX{0%,100%{transform:translateX(0);opacity:0}10%{transform:translateX(-10px)}20%{transform:translateX(10px)}30%{transform:translateX(-8px)}40%{transform:translateX(8px)}50%{transform:translateX(-4px)}60%{transform:translateX(4px)}70%{transform:translateX(-2px)}80%{transform:translateX(2px);opacity:1}}
+
+.anim-shakeY .inner{animation:aShakeY var(--spd,.6s) ease-out both}
+@keyframes aShakeY{0%,100%{transform:translateY(0);opacity:0}10%{transform:translateY(-8px)}20%{transform:translateY(8px)}30%{transform:translateY(-6px)}40%{transform:translateY(6px)}50%{transform:translateY(-3px)}60%{transform:translateY(3px);opacity:1}}
+
+.anim-glitch .inner{animation:aGlitch var(--spd,.5s) ease-out both}
+@keyframes aGlitch{0%{transform:translate(0);opacity:0}10%{transform:translate(-3px,2px);filter:hue-rotate(90deg)}20%{transform:translate(3px,-2px);filter:hue-rotate(-90deg)}30%{transform:translate(-2px,-3px);filter:hue-rotate(180deg)}40%{transform:translate(2px,3px);clip-path:inset(20% 0 30% 0)}50%{transform:translate(-1px,1px);clip-path:inset(60% 0 10% 0)}60%{transform:translate(1px,-1px);clip-path:none;opacity:1}100%{transform:translate(0);opacity:1}}
+
+.anim-typewriter .inner{animation:aType var(--spd,.8s) steps(20,end) both}
+@keyframes aType{0%{width:0;overflow:hidden;white-space:nowrap;opacity:0}1%{opacity:1}100%{width:100%;overflow:hidden;white-space:nowrap}}
+
+.anim-neonFlicker .inner{animation:aNeon var(--spd,.8s) ease-out both}
+@keyframes aNeon{0%{opacity:0;text-shadow:none}10%{opacity:1;text-shadow:0 0 10px var(--platform-color),0 0 20px var(--platform-color)}12%{opacity:.3}15%{opacity:1;text-shadow:0 0 5px var(--platform-color)}20%{opacity:.5}22%{opacity:1;text-shadow:0 0 15px var(--platform-color),0 0 30px var(--platform-color),0 0 60px var(--platform-color)}100%{opacity:1}}
+
+.anim-morph .inner{animation:aMorph var(--spd,.8s) ease-out both}
+@keyframes aMorph{0%{transform:scale(.5) rotate(45deg);border-radius:50%;opacity:0}50%{border-radius:20%;transform:scale(1.1) rotate(-10deg)}100%{transform:scale(1) rotate(0);border-radius:14px;opacity:1}}
+
+.anim-threeDFlip .inner{animation:a3D var(--spd,.8s) ease-out both}
+@keyframes a3D{0%{transform:perspective(800px) rotateY(-180deg) scale(.5);opacity:0}50%{transform:perspective(800px) rotateY(20deg) scale(1.1)}100%{transform:perspective(800px) rotateY(0) scale(1);opacity:1}}
+
+.anim-hinge .inner{animation:aHinge var(--spd,1s) ease-out both;transform-origin:top left}
+@keyframes aHinge{0%{transform:rotate(0);opacity:0}20%{transform:rotate(80deg);opacity:1}40%{transform:rotate(60deg)}60%{transform:rotate(75deg)}80%{transform:rotate(70deg)}100%{transform:rotate(0)}}
+
+.anim-rollIn .inner{animation:aRollIn var(--spd,.7s) ease-out both}
+@keyframes aRollIn{0%{transform:translateX(-100px) rotate(-120deg);opacity:0}100%{transform:translateX(0) rotate(0);opacity:1}}
+
+.anim-rollOut .inner{animation:aRollOut var(--spd,.7s) ease-out both}
+@keyframes aRollOut{0%{transform:translateX(100px) rotate(120deg);opacity:0}100%{transform:translateX(0) rotate(0);opacity:1}}
+
+.anim-backInUp .inner{animation:aBackUp var(--spd,.7s) ease-out both}
+@keyframes aBackUp{0%{transform:translateY(80px) scale(.7);opacity:0}60%{transform:translateY(-10px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
+
+.anim-backInDown .inner{animation:aBackDown var(--spd,.7s) ease-out both}
+@keyframes aBackDown{0%{transform:translateY(-80px) scale(.7);opacity:0}60%{transform:translateY(10px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div class="stars-container" id="starsContainer"></div>
+<div class="rotator" id="rotator">
+  <div class="inner" id="inner" style="display:flex;align-items:center;gap:14px">
+    <div class="particles" id="particles"></div>
+    <img class="user-avatar" id="userAvatar" style="display:none" src="" onerror="this.style.display='none'">
+    <div class="icon-wrap"><div class="icon" id="icon"></div></div>
+    <div class="text">
+      <div class="label" id="label"></div>
+      <div class="name" id="name"></div>
+      <div class="followers" id="followers" style="display:none"></div>
+    </div>
+  </div>
+</div>
+<script>
+const PLATFORMS=[
+  {id:'ig',name:'Instagram',icon:'fa-instagram',color:'#E1306C'},
+  {id:'tk',name:'TikTok',icon:'',color:'#00F2EA',img:'/tiktok-logo.png'},
+  {id:'yt',name:'YouTube',icon:'fa-youtube',color:'#FF0000'},
+  {id:'fb',name:'Facebook',icon:'fa-facebook',color:'#1877F2'},
+  {id:'tw',name:'Twitter',icon:'fa-twitter',color:'#1DA1F2'},
+  {id:'sc',name:'Snapchat',icon:'fa-snapchat',color:'#FFFC00'},
+  {id:'twitch',name:'Twitch',icon:'fa-twitch',color:'#9146FF'},
+  {id:'discord',name:'Discord',icon:'fa-discord',color:'#5865F2'},
+  {id:'linkedin',name:'LinkedIn',icon:'fa-linkedin',color:'#0A66C2'},
+  {id:'pinterest',name:'Pinterest',icon:'fa-pinterest',color:'#E60023'},
+  {id:'reddit',name:'Reddit',icon:'fa-reddit',color:'#FF4500'},
+  {id:'telegram',name:'Telegram',icon:'fa-telegram',color:'#0088cc'},
+  {id:'whatsapp',name:'WhatsApp',icon:'fa-whatsapp',color:'#25D366'},
+  {id:'kick',name:'Kick',icon:'fa-kick',color:'#53FC18'},
+];
+
+let enabled=[],idx=0,dur=3,design='gradient',animation='slide',layout='horizontal',bgColor='blur',borderColor='#E02519',fontSize=16,opacity=100,animSpeed=1;
+let features={showAvatar:true,showUsername:true,showPlatform:true,showFollowers:false};
+let rotator=document.getElementById('rotator'),inner=document.getElementById('inner'),iconEl=document.getElementById('icon'),labelEl=document.getElementById('label'),nameEl=document.getElementById('name'),followersEl=document.getElementById('followers'),particlesEl=document.getElementById('particles'),userAvatar=document.getElementById('userAvatar');
+let isAnimating=false,avatarCache={};
+
+const params=new URLSearchParams(window.location.search);
+if(params.get('design'))design=params.get('design');
+if(params.get('animation'))animation=params.get('animation');
+if(params.get('layout'))layout=params.get('layout');
+if(params.get('bg'))bgColor=params.get('bg');
+if(params.get('duration'))dur=parseInt(params.get('duration'))||3;
+if(params.get('border'))borderColor=params.get('border');
+if(params.get('fontSize'))fontSize=parseInt(params.get('fontSize'))||16;
+if(params.get('opacity'))opacity=parseInt(params.get('opacity'))||100;
+if(params.get('animSpeed'))animSpeed=parseFloat(params.get('animSpeed'))||1;
+try{if(params.get('features'))features={...features,...JSON.parse(params.get('features'))};}catch(e){}
+
+function createStars(count,color,density,opacity,size,dir,speed,strength){
+  const c=document.getElementById('starsContainer');c.innerHTML='';
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    s.className='star'+(Math.random()>.5?' twinkle':'');
+    const sz=(Math.random()*size)+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-10px;--star-color:${color};--star-dur:${(3+Math.random()*4)/speed}s;--star-drift:${(Math.random()-.5)*strength*40}px;animation-delay:${Math.random()*5}s;opacity:${opacity}`;
+    c.appendChild(s);
+  }
+}
+
+function spawnParticles(){
+  particlesEl.innerHTML='';
+  for(let i=0;i<6;i++){
+    const s=document.createElement('span');
+    s.style.cssText=`left:${Math.random()*100}%;bottom:0;width:3px;height:3px;background:var(--platform-color);animation-delay:${Math.random()*1.5}s;--dur:${1.5+Math.random()}s`;
+    particlesEl.appendChild(s);
+  }
+}
+
+async function fetchWidgetAvatar(platformId,username){
+  const cacheKey=platformId+':'+username.toLowerCase();
+  if(avatarCache[cacheKey])return avatarCache[cacheKey];
+  try{
+    let avatarUrl=null;
+    if(platformId==='tk'){const r=await fetch(`https://www.tiktok.com/oembed?url=https://www.tiktok.com/@${encodeURIComponent(username)}`);if(r.ok){const d=await r.json();if(d.thumbnail_url)avatarUrl=d.thumbnail_url;}}
+    else if(platformId==='yt'){const r=await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/@${encodeURIComponent(username)}&format=json`);if(r.ok){const d=await r.json();if(d.thumbnail_url)avatarUrl=d.thumbnail_url;}}
+    else{const r=await fetch(`https://unavatar.io/${platformId}/${encodeURIComponent(username)}`);if(r.ok&&r.status===200)avatarUrl=r.url;}
+    if(avatarUrl)avatarCache[cacheKey]=avatarUrl;
+    return avatarUrl;
+  }catch(e){return null;}
+}
+
+async function show(){
+  if(!enabled.length||isAnimating)return;
+  isAnimating=true;
+  const p=enabled[idx];
+  const plat=PLATFORMS.find(x=>x.id===p.id);
+  if(!plat){isAnimating=false;return;}
+
+  inner.classList.remove('anim-'+animation);
+  rotator.classList.remove('show','hiding');
+  rotator.className='rotator design-'+design+' bg-'+bgColor+' dir-'+layout;
+  rotator.style.setProperty('--border-color',borderColor);
+  rotator.style.setProperty('--platform-color',plat.color);
+  rotator.style.setProperty('--platform-color-glow',plat.color+'40');
+  rotator.style.fontSize=fontSize+'px';
+  rotator.style.opacity=opacity/100;
+  rotator.style.setProperty('--spd',(0.5/animSpeed)+'s');
+
+  const avatarUrl=features.showAvatar?await fetchWidgetAvatar(p.id,p.username):null;
+
+  setTimeout(()=>{
+    if(plat.img){iconEl.innerHTML=`<img src="${plat.img}" style="width:28px;height:28px;border-radius:6px" alt="${plat.name}">`;}
+    else{iconEl.innerHTML='<i class="fab '+plat.icon+'" style="color:'+plat.color+'"></i>';}
+    labelEl.textContent=features.showPlatform?plat.name:'';
+    nameEl.textContent=features.showUsername?'@'+p.username:'';
+    if(avatarUrl&&features.showAvatar){userAvatar.src=avatarUrl;userAvatar.style.display='block';}else{userAvatar.style.display='none';}
+    if(features.showFollowers&&p.followers){followersEl.textContent=p.followers+' متابع';followersEl.style.display='block';}else{followersEl.style.display='none';}
+    spawnParticles();
+
+    inner.classList.remove('anim-'+animation);
+    void inner.offsetWidth;
+    inner.classList.add('anim-'+animation);
+    rotator.classList.add('show');
+    setTimeout(()=>{isAnimating=false;},600/animSpeed);
+  },100);
+}
+
+function hide(cb){rotator.classList.add('hiding');rotator.classList.remove('show');setTimeout(cb,400);}
+function next(){hide(()=>{idx=(idx+1)%enabled.length;show();});}
+
+async function load(){
+  try{
+    const r=await fetch('/api/social-rotator/settings');
+    const d=await r.json();
+    if(d.displayDuration)dur=d.displayDuration;
+    if(d.design)design=d.design;
+    if(d.animation)animation=d.animation;
+    if(d.layout)layout=d.layout;
+    if(d.bg)bgColor=d.bg;
+    if(d.borderColor)borderColor=d.borderColor;
+    if(d.fontSize)fontSize=d.fontSize;
+    if(d.opacity)opacity=d.opacity;
+    if(d.animSpeed)animSpeed=d.animSpeed;
+    if(d.features)features={...features,...d.features};
+    enabled=[];
+    if(d.platforms){
+      Object.keys(d.platforms).forEach(id=>{
+        const p=d.platforms[id];
+        if(p.enabled&&p.username)enabled.push({id,username:p.username,followers:p.followers});
+      });
+    }
+    rotator.className='rotator design-'+design+' bg-'+bgColor+' dir-'+layout;
+    rotator.style.setProperty('--border-color',borderColor);
+    createStars(15,'#ffffff',0.75,0.6,1.5,'random',1,1.5);
+    if(enabled.length){show();setInterval(next,dur*1000);}
+  }catch(e){}
+}
+
+load();
+</script>
+</body>
+</html>

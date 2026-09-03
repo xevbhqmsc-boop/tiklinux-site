@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurdistan - Ranking Overlay</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI','Noto Sans Arabic',Tahoma,sans-serif}
+
+:root{
+  --c1:#3b82f6;--c2:#f97316;--c3:#22c55e;--c4:#06b6d4;--c5:#ec4899;--c6:#8b5cf6;
+  --cycle-speed:12s;
+  --center-size:110px;--side-size:68px;--side2-size:54px;
+  --center-y-offset:-35px;
+  --bg-opacity:0;
+  --container-opacity:0;
+  --border-width:2;
+  --glow-strength:25;
+  --shadow-opacity:0;
+  --avatar-border:3;--avatar-glow:15;
+  --text-glow:10;--name-size:13;--score-size:11;
+  --center-name-size:16;--center-score-size:14;
+  --side-name-size:12;--side-score-size:10;
+  --side2-name-size:10;--side2-score-size:9;
+  --heartbeat:1;
+  --neon-hue-rotate:0deg;
+}
+
+@keyframes ringGlow{
+  0%,100%{box-shadow:0 0 var(--glow-strength)px var(--c1),0 0 calc(var(--glow-strength)*2)px var(--c1),inset 0 0 10px rgba(0,0,0,.5)}
+  16%{box-shadow:0 0 var(--glow-strength)px var(--c2),0 0 calc(var(--glow-strength)*2)px var(--c2),inset 0 0 10px rgba(0,0,0,.5)}
+  33%{box-shadow:0 0 var(--glow-strength)px var(--c3),0 0 calc(var(--glow-strength)*2)px var(--c3),inset 0 0 10px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 var(--glow-strength)px var(--c4),0 0 calc(var(--glow-strength)*2)px var(--c4),inset 0 0 10px rgba(0,0,0,.5)}
+  66%{box-shadow:0 0 var(--glow-strength)px var(--c5),0 0 calc(var(--glow-strength)*2)px var(--c5),inset 0 0 10px rgba(0,0,0,.5)}
+  83%{box-shadow:0 0 var(--glow-strength)px var(--c6),0 0 calc(var(--glow-strength)*2)px var(--c6),inset 0 0 10px rgba(0,0,0,.5)}
+}
+@keyframes ringGlowCenter{
+  0%,100%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c1),0 0 calc(var(--glow-strength)*3)px var(--c1),0 0 calc(var(--glow-strength)*4)px var(--c1),inset 0 0 15px rgba(0,0,0,.5)}
+  16%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c2),0 0 calc(var(--glow-strength)*3)px var(--c2),0 0 calc(var(--glow-strength)*4)px var(--c2),inset 0 0 15px rgba(0,0,0,.5)}
+  33%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c3),0 0 calc(var(--glow-strength)*3)px var(--c3),0 0 calc(var(--glow-strength)*4)px var(--c3),inset 0 0 15px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c4),0 0 calc(var(--glow-strength)*3)px var(--c4),0 0 calc(var(--glow-strength)*4)px var(--c4),inset 0 0 15px rgba(0,0,0,.5)}
+  66%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c5),0 0 calc(var(--glow-strength)*3)px var(--c5),0 0 calc(var(--glow-strength)*4)px var(--c5),inset 0 0 15px rgba(0,0,0,.5)}
+  83%{box-shadow:0 0 calc(var(--glow-strength)*1.5)px var(--c6),0 0 calc(var(--glow-strength)*3)px var(--c6),0 0 calc(var(--glow-strength)*4)px var(--c6),inset 0 0 15px rgba(0,0,0,.5)}
+}
+@keyframes borderGlow{0%,100%{border-color:var(--c1)}16%{border-color:var(--c2)}33%{border-color:var(--c3)}50%{border-color:var(--c4)}66%{border-color:var(--c5)}83%{border-color:var(--c6)}}
+@keyframes outerRingSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
+@keyframes pulseSide{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.4}50%{transform:translate(-50%,-50%) scale(1.1);opacity:.7}}
+@keyframes scoreGlow{0%,100%{box-shadow:0 0 6px rgba(255,255,255,.08)}50%{box-shadow:0 0 14px rgba(255,255,255,.2)}}
+@keyframes crownBounce{0%,100%{transform:translateX(-50%) translateY(0) rotate(-5deg)}50%{transform:translateX(-50%) translateY(-4px) rotate(5deg)}}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes particleFloat{0%{opacity:0;transform:translateY(0) scale(0)}20%{opacity:1;transform:translateY(-5px) scale(1)}80%{opacity:.5;transform:translateY(-20px) scale(.5)}100%{opacity:0;transform:translateY(-30px) scale(0)}}
+@keyframes lineGlow{0%,100%{opacity:.3;filter:blur(1px)}50%{opacity:.7;filter:blur(2px)}}
+@keyframes lineColor{0%,100%{stroke:var(--c1)}16%{stroke:var(--c2)}33%{stroke:var(--c3)}50%{stroke:var(--c4)}66%{stroke:var(--c5)}83%{stroke:var(--c6)}}
+@keyframes bgAura{0%,100%{opacity:calc(var(--bg-opacity)/100 * .3);transform:scale(1)}50%{opacity:calc(var(--bg-opacity)/100 * .5);transform:scale(1.05)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.3)}28%{transform:scale(1)}42%{transform:scale(1.3)}56%{transform:scale(1)}}
+
+.overlay{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+.bg-aura{position:absolute;width:800px;height:500px;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;animation:bgAura 8s ease-in-out infinite;pointer-events:none;pointer-events:none}
+.connections-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.connections-svg line{stroke-width:2;stroke-linecap:round;opacity:.4;animation:lineGlow 4s ease-in-out infinite}
+.ranking-container{position:relative;display:flex;align-items:flex-end;justify-content:center;z-index:2;direction:rtl}
+.player{display:flex;flex-direction:column;align-items:center;position:relative;z-index:3}
+.player-center{margin:0 -8px;margin-bottom:40px;z-index:5}
+.player-r1{margin:0 8px;margin-bottom:12px}
+.player-r2{margin:0 4px}
+.player-r3{margin:0 4px;margin-bottom:12px}
+.player-r4{margin:0 4px}
+.avatar-container{position:relative;display:flex;align-items:center;justify-content:center}
+.avatar-outer-ring{position:absolute;border-radius:50%;border:2px solid transparent;animation:outerRingSpin 10s linear infinite,borderGlow var(--cycle-speed) linear infinite;pointer-events:none}
+.player-center .avatar-outer-ring{width:calc(var(--center-size) + 16px);height:calc(var(--center-size) + 16px)}
+.player-r1 .avatar-outer-ring,.player-r3 .avatar-outer-ring{width:calc(var(--side-size) + 12px);height:calc(var(--side-size) + 12px)}
+.player-r2 .avatar-outer-ring,.player-r4 .avatar-outer-ring{width:calc(var(--side2-size) + 10px);height:calc(var(--side2-size) + 10px)}
+.avatar-outer-ring.reverse{animation-direction:reverse}
+.avatar-ring{position:absolute;border-radius:50%;border:3px solid transparent;animation:ringGlow var(--cycle-speed) linear infinite}
+.player-center .avatar-ring{width:calc(var(--center-size) + 8px);height:calc(var(--center-size) + 8px);animation-name:ringGlowCenter}
+.player-r1 .avatar-ring,.player-r3 .avatar-ring{width:calc(var(--side-size) + 6px);height:calc(var(--side-size) + 6px)}
+.player-r2 .avatar-ring,.player-r4 .avatar-ring{width:calc(var(--side2-size) + 4px);height:calc(var(--side2-size) + 4px)}
+.avatar-glow{position:absolute;top:50%;left:50%;border-radius:50%;pointer-events:none}
+.player-center .avatar-glow{width:calc(var(--center-size) + 30px);height:calc(var(--center-size) + 30px);animation:pulse 4s ease-in-out infinite}
+.player-r1 .avatar-glow,.player-r3 .avatar-glow{width:calc(var(--side-size) + 20px);height:calc(var(--side-size) + 20px);animation:pulseSide 5s ease-in-out infinite}
+.player-r2 .avatar-glow,.player-r4 .avatar-glow{width:calc(var(--side2-size) + 16px);height:calc(var(--side2-size) + 16px);animation:pulseSide 6s ease-in-out infinite}
+.player-r1 .avatar-glow{animation-delay:-1s}.player-r2 .avatar-glow{animation-delay:-2s}.player-r3 .avatar-glow{animation-delay:-3s}.player-r4 .avatar-glow{animation-delay:-4s}
+.avatar-img{border-radius:50%;object-fit:cover;background:#111;position:relative;z-index:2;border:3px solid rgba(255,255,255,.1)}
+.player-center .avatar-img{width:var(--center-size);height:var(--center-size);border:4px solid rgba(255,255,255,.15)}
+.player-r1 .avatar-img,.player-r3 .avatar-img{width:var(--side-size);height:var(--side-size)}
+.player-r2 .avatar-img,.player-r4 .avatar-img{width:var(--side2-size);height:var(--side2-size)}
+.crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:24px;z-index:10;filter:drop-shadow(0 0 10px rgba(255,215,0,.9));animation:crownBounce 2.5s ease-in-out infinite}
+.player-name{margin-top:8px;font-weight:700;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px;direction:rtl}
+.player-center .player-name{max-width:140px;font-weight:800}
+.player-r1 .player-name,.player-r3 .player-name{max-width:85px}
+.player-r2 .player-name,.player-r4 .player-name{max-width:70px}
+.score-pill{margin-top:5px;padding:3px 12px;border-radius:20px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.12);font-weight:800;color:#fff;display:flex;align-items:center;gap:4px;animation:scoreGlow 3s ease-in-out infinite;direction:ltr}
+.player-center .score-pill{padding:5px 18px;border-width:1.5px}
+.player-r1 .score-pill,.player-r3 .score-pill{padding:3px 10px}
+.player-r2 .score-pill,.player-r4 .score-pill{padding:2px 8px}
+.score-pill .heart{font-size:10px;color:var(--c5);animation:breathe 2s ease-in-out infinite}
+.score-pill .heart.active{animation:heartBeat 1.5s ease-in-out infinite}
+.player-center .score-pill .heart{font-size:13px}
+.sparkle{position:absolute;border-radius:50%;background:#fff;pointer-events:none;animation:particleFloat 3s ease-in-out infinite}
+
+/* Settings Panel */
+.settings-panel{position:fixed;top:50%;right:16px;transform:translateY(-50%);z-index:99999;width:320px;max-height:85vh;overflow-y:auto;background:rgba(13,17,23,.96);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;backdrop-filter:blur(20px);box-shadow:0 8px 40px rgba(0,0,0,.6);display:none;font-family:'Segoe UI',sans-serif;color:#fff;direction:rtl}
+.settings-panel.open{display:block}
+.sp-title{font-size:14px;font-weight:800;margin-bottom:12px;color:#E02519;text-align:center}
+.sp-section{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sp-section:last-child{border-bottom:none}
+.sp-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:4px;display:block}
+.sp-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sp-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;color:#fff;font-size:12px;outline:none}
+.sp-input:focus{border-color:rgba(224,37,25,.5)}
+.sp-input[type=range]{padding:0;height:6px;-webkit-appearance:none;background:rgba(255,255,255,.1);border:none;border-radius:3px}
+.sp-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#E02519;cursor:pointer}
+.sp-color{width:32px;height:32px;border-radius:8px;border:2px solid rgba(255,255,255,.15);cursor:pointer;padding:0;background:none}
+.sp-toggle{width:36px;height:20px;border-radius:10px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;transition:all .3s;flex-shrink:0}
+.sp-toggle.on{background:rgba(224,37,25,.6)}
+.sp-toggle::after{content:'';position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:all .3s}
+.sp-toggle.on::after{right:18px}
+.sp-btn{width:100%;padding:10px;border-radius:10px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.sp-btn-copy{background:linear-gradient(135deg,#E02519,#B01D14);color:#fff}
+.sp-btn-copy:hover{filter:brightness(1.2)}
+.sp-btn-reset{background:rgba(255,255,255,.08);color:#fff;margin-top:6px}
+.sp-section-title{font-size:11px;font-weight:700;color:#E02519;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.settings-toggle{position:fixed;top:12px;right:12px;z-index:100000;width:40px;height:40px;border-radius:12px;background:rgba(13,17,23,.8);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;backdrop-filter:blur(10px);transition:all .3s}
+.settings-toggle:hover{background:rgba(224,37,25,.5);border-color:rgba(224,37,25,.5)}
+</style>
+</head>
+<body>
+
+<div class="settings-toggle" id="settingsBtn" title="Settings">⚙️</div>
+
+<div class="settings-panel" id="settingsPanel">
+  <div class="sp-title">⚙️ تخصيص Ranking Overlay</div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">🎨 لون التصميم</div>
+    <div class="sp-grid">
+      <div><label class="sp-label">اللون الأساسي</label><input type="color" class="sp-color" id="p_c1" value="#3b82f6"></div>
+      <div><label class="sp-label">اللون 2</label><input type="color" class="sp-color" id="p_c2" value="#f97316"></div>
+      <div><label class="sp-label">اللون 3</label><input type="color" class="sp-color" id="p_c3" value="#22c55e"></div>
+      <div><label class="sp-label">اللون 4</label><input type="color" class="sp-color" id="p_c4" value="#06b6d4"></div>
+      <div><label class="sp-label">اللون 5</label><input type="color" class="sp-color" id="p_c5" value="#ec4899"></div>
+      <div><label class="sp-label">اللون 6</label><input type="color" class="sp-color" id="p_c6" value="#8b5cf6"></div>
+    </div>
+    <div><label class="sp-label">سرعة الدورة: <span id="v_speed">12</span>s</label><input type="range" class="sp-input" id="p_speed" min="4" max="30" value="12"></div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">📐 التخطيط والأحجام</div>
+    <div class="sp-grid">
+      <div><label class="sp-label">حجم المركز</label><input type="range" class="sp-input" id="p_cs" min="60" max="160" value="110"></div>
+      <div><label class="sp-label">حجم الجانبي</label><input type="range" class="sp-input" id="p_ss" min="30" max="100" value="68"></div>
+      <div><label class="sp-label">حجم الصغير</label><input type="range" class="sp-input" id="p_s2" min="24" max="80" value="54"></div>
+      <div><label class="sp-label">رفع المركز</label><input type="range" class="sp-input" id="p_cy" min="-80" max="0" value="-35"></div>
+    </div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">✨ التوهج والإضاءة</div>
+    <div class="sp-grid">
+      <div><label class="sp-label">قوة التوهج</label><input type="range" class="sp-input" id="p_glow" min="0" max="60" value="25"></div>
+      <div><label class="sp-label">حجم الإطار</label><input type="range" class="sp-input" id="p_bw" min="0" max="6" value="2"></div>
+    </div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">🖼️ الأفاتار</div>
+    <div class="sp-grid">
+      <div><label class="sp-label">إطار الأفاتار</label><input type="range" class="sp-input" id="p_ab" min="0" max="8" value="3"></div>
+      <div><label class="sp-label">توهج الأفاتار</label><input type="range" class="sp-input" id="p_ag" min="0" max="40" value="15"></div>
+    </div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">📝 الخطوط والأحجام</div>
+    <div class="sp-grid">
+      <div><label class="sp-label">حجم اسم المركز</label><input type="range" class="sp-input" id="p_cns" min="10" max="24" value="16"></div>
+      <div><label class="sp-label">حجم رقم المركز</label><input type="range" class="sp-input" id="p_css" min="8" max="20" value="14"></div>
+      <div><label class="sp-label">حجم اسم الجانبي</label><input type="range" class="sp-input" id="p_sns" min="8" max="18" value="12"></div>
+      <div><label class="sp-label">حجم رقم الجانبي</label><input type="range" class="sp-input" id="p_sss" min="7" max="14" value="10"></div>
+      <div><label class="sp-label">حجم اسم الصغير</label><input type="range" class="sp-input" id="p_s2ns" min="7" max="14" value="10"></div>
+      <div><label class="sp-label">حجم رقم الصغير</label><input type="range" class="sp-input" id="p_s2ss" min="6" max="12" value="9"></div>
+    </div>
+    <div><label class="sp-label">توهج النص</label><input type="range" class="sp-input" id="p_tg" min="0" max="30" value="10"></div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-title">🎭 التأثيرات</div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">التوهج (Glow)</span><div class="sp-toggle on" id="p_ge"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">الإطار (Stroke)</span><div class="sp-toggle on" id="p_be"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">الظل (Shadow)</span><div class="sp-toggle" id="p_sh"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">التوهج الخارجي</span><div class="sp-toggle on" id="p_oge"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">الجسيمات (Particles)</span><div class="sp-toggle on" id="p_pe"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">الخطوط المتصلة</span><div class="sp-toggle on" id="p_le"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">التوهج على الخلفية</span><div class="sp-toggle on" id="p_bge"></div></div>
+    <div class="sp-row"><span class="sp-label" style="margin:0">ال心跳 (Heartbeat)</span><div class="sp-toggle on" id="p_hb"></div></div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-btn sp-btn-copy" id="copyUrl">📋 نسخ رابط OBS</div>
+    <div class="sp-btn sp-btn-reset" id="resetBtn">↺ إعادة تعيين</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="bg-aura" id="bgAura"></div>
+  <svg class="connections-svg" id="connectionsSvg"></svg>
+  <div class="ranking-container" id="ranking"></div>
+</div>
+
+<script>
+const params=new URLSearchParams(location.search);
+const username=params.get('user')||'';
+const R2IMG=params.get('img2')||location.origin+'/obs-top-likers/rank2.png';
+
+const DEFAULTS={c1:'#3b82f6',c2:'#f97316',c3:'#22c55e',c4:'#06b6d4',c5:'#ec4899',c6:'#8b5cf6',speed:12,cs:110,ss:68,s2:54,cy:-35,glow:25,bw:2,ab:3,ag:15,cns:16,css:14,sns:12,sss:10,s2ns:10,s2ss:9,tg:10,ge:1,be:1,sh:0,oge:1,pe:1,le:1,bge:1,hb:1};
+let P={...DEFAULTS};
+
+// Load params from URL
+function loadParams(){
+  const map={c1:'c1',c2:'c2',c3:'c3',c4:'c4',c5:'c5',c6:'c6',speed:'speed',cs:'cs',ss:'ss',s2:'s2',cy:'cy',glow:'glow',bw:'bw',ab:'ab',ag:'ag',cns:'cns',css:'css',sns:'sns',sss:'sss',s2ns:'s2ns',s2ss:'s2ss',tg:'tg',ge:'ge',be:'be',sh:'sh',oge:'oge',pe:'pe',le:'le',bge:'bge',hb:'hb'};
+  for(const[k,v]of params){
+    if(map[k]){
+      if(k.startsWith('c')&&k.length<=3&&k!=='cs'&&k!=='css'&&k!=='cy')P[map[k]]='#'+v;
+      else if(k==='ge'||k==='be'||k==='sh'||k==='oge'||k==='pe'||k==='le'||k==='bge'||k==='hb')P[map[k]]=parseInt(v)||0;
+      else P[map[k]]=parseFloat(v)||P[map[k]];
+    }
+  }
+  applyParams();
+}
+
+function applyParams(){
+  const r=document.documentElement.style;
+  r.setProperty('--c1',P.c1);r.setProperty('--c2',P.c2);r.setProperty('--c3',P.c3);r.setProperty('--c4',P.c4);r.setProperty('--c5',P.c5);r.setProperty('--c6',P.c6);
+  r.setProperty('--cycle-speed',P.speed+'s');
+  r.setProperty('--center-size',P.cs+'px');r.setProperty('--side-size',P.ss+'px');r.setProperty('--side2-size',P.s2+'px');
+  r.setProperty('--center-y-offset',P.cy+'px');
+  r.setProperty('--glow-strength',P.glow);
+  r.setProperty('--bg-opacity',P.bge?80:0);
+  r.setProperty('--heartbeat',P.hb);
+  document.getElementById('bgAura').style.background=P.bge?`radial-gradient(ellipse,${P.c1}14 0%,transparent 70%)`:'none';
+  document.getElementById('bgAura').style.display=P.bge?'block':'none';
+  document.querySelectorAll('.avatar-img').forEach(el=>{el.style.borderWidth=P.ab+'px'});
+  document.querySelectorAll('.player-name').forEach(el=>{el.style.textShadow=P.tg>0?`0 0 ${P.tg}px rgba(255,255,255,.4)`:''});
+}
+
+function generateObsUrl(){
+  const u=new URL(window.location.origin+'/obs-top-likers/overlay-ranking.html');
+  if(username)u.searchParams.set('user',username);
+  u.searchParams.set('img2',R2IMG);
+  for(const[k,v]of Object.entries(P)){
+    if(typeof v==='number')u.searchParams.set(k,String(v));
+    else if(typeof v==='string'&&v.startsWith('#'))u.searchParams.set(k,v.replace('#',''));
+  }
+  return u.toString();
+}
+
+function applySettings(){
+  P.c1=document.getElementById('p_c1').value;
+  P.c2=document.getElementById('p_c2').value;
+  P.c3=document.getElementById('p_c3').value;
+  P.c4=document.getElementById('p_c4').value;
+  P.c5=document.getElementById('p_c5').value;
+  P.c6=document.getElementById('p_c6').value;
+  P.speed=parseInt(document.getElementById('p_speed').value);
+  P.cs=parseInt(document.getElementById('p_cs').value);
+  P.ss=parseInt(document.getElementById('p_ss').value);
+  P.s2=parseInt(document.getElementById('p_s2').value);
+  P.cy=parseInt(document.getElementById('p_cy').value);
+  P.glow=parseInt(document.getElementById('p_glow').value);
+  P.bw=parseInt(document.getElementById('p_bw').value);
+  P.ab=parseInt(document.getElementById('p_ab').value);
+  P.ag=parseInt(document.getElementById('p_ag').value);
+  P.cns=parseInt(document.getElementById('p_cns').value);
+  P.css=parseInt(document.getElementById('p_css').value);
+  P.sns=parseInt(document.getElementById('p_sns').value);
+  P.sss=parseInt(document.getElementById('p_sss').value);
+  P.s2ns=parseInt(document.getElementById('p_s2ns').value);
+  P.s2ss=parseInt(document.getElementById('p_s2ss').value);
+  P.tg=parseInt(document.getElementById('p_tg').value);
+  P.ge=document.getElementById('p_ge').classList.contains('on')?1:0;
+  P.be=document.getElementById('p_be').classList.contains('on')?1:0;
+  P.sh=document.getElementById('p_sh').classList.contains('on')?1:0;
+  P.oge=document.getElementById('p_oge').classList.contains('on')?1:0;
+  P.pe=document.getElementById('p_pe').classList.contains('on')?1:0;
+  P.le=document.getElementById('p_le').classList.contains('on')?1:0;
+  P.bge=document.getElementById('p_bge').classList.contains('on')?1:0;
+  P.hb=document.getElementById('p_hb').classList.contains('on')?1:0;
+  applyParams();
+  updateDisplay();
+  // Update value labels
+  document.getElementById('v_speed').textContent=P.speed;
+}
+
+function updateDisplay(){
+  const root=document.documentElement;
+  root.style.setProperty('--c1',P.c1);root.style.setProperty('--c2',P.c2);root.style.setProperty('--c3',P.c3);
+  root.style.setProperty('--c4',P.c4);root.style.setProperty('--c5',P.c5);root.style.setProperty('--c6',P.c6);
+  root.style.setProperty('--cycle-speed',P.speed+'s');
+  root.style.setProperty('--center-size',P.cs+'px');
+  root.style.setProperty('--side-size',P.ss+'px');
+  root.style.setProperty('--side2-size',P.s2+'px');
+  root.style.setProperty('--glow-strength',P.glow);
+  document.querySelectorAll('.player-center .player-name').forEach(e=>e.style.fontSize=P.cns+'px');
+  document.querySelectorAll('.player-center .score-pill').forEach(e=>e.style.fontSize=P.css+'px');
+  document.querySelectorAll('.player-r1 .player-name,.player-r3 .player-name').forEach(e=>e.style.fontSize=P.sns+'px');
+  document.querySelectorAll('.player-r1 .score-pill,.player-r3 .score-pill').forEach(e=>e.style.fontSize=P.sss+'px');
+  document.querySelectorAll('.player-r2 .player-name,.player-r4 .player-name').forEach(e=>e.style.fontSize=P.s2ns+'px');
+  document.querySelectorAll('.player-r2 .score-pill,.player-r4 .score-pill').forEach(e=>e.style.fontSize=P.s2ss+'px');
+  document.querySelectorAll('.player-center .avatar-img').forEach(e=>e.style.borderWidth=P.ab+'px');
+  document.querySelectorAll('.player-r1 .avatar-img,.player-r2 .avatar-img,.player-r3 .avatar-img,.player-r4 .avatar-img').forEach(e=>e.style.borderWidth=Math.max(0,P.ab-1)+'px');
+  document.querySelectorAll('.player-name').forEach(e=>e.style.textShadow=P.tg>0?`0 0 ${P.tg}px rgba(255,255,255,.4)`:'');
+  document.querySelectorAll('.player-center .avatar-ring').forEach(e=>{e.style.display=P.ge?'':'none'});
+  document.querySelectorAll('.avatar-outer-ring').forEach(e=>{e.style.display=P.be?'':'none'});
+  document.querySelectorAll('.avatar-glow').forEach(e=>{e.style.display=P.oge?'':'none'});
+  document.querySelectorAll('.sparkle').forEach(e=>{e.style.display=P.pe?'':'none'});
+  document.getElementById('connectionsSvg').style.display=P.le?'':'none';
+  document.getElementById('bgAura').style.display=P.bge?'':'none';
+  if(P.bge)document.getElementById('bgAura').style.background=`radial-gradient(ellipse,${P.c1}14 0%,transparent 70%)`;
+}
+
+// Settings panel UI
+document.getElementById('settingsBtn').onclick=()=>document.getElementById('settingsPanel').classList.toggle('open');
+
+document.querySelectorAll('.sp-toggle').forEach(el=>{
+  el.onclick=()=>{el.classList.toggle('on');applySettings()};
+});
+
+document.querySelectorAll('.sp-input[type=range],.sp-color').forEach(el=>{
+  el.oninput=()=>applySettings();
+});
+
+document.getElementById('copyUrl').onclick=()=>{
+  const url=generateObsUrl();
+  navigator.clipboard.writeText(url).then(()=>{
+    document.getElementById('copyUrl').textContent='✅ تم النسخ!';
+    setTimeout(()=>document.getElementById('copyUrl').textContent='📋 نسخ رابط OBS',2000);
+  });
+};
+
+document.getElementById('resetBtn').onclick=()=>{
+  Object.assign(P,{...DEFAULTS});
+  document.querySelectorAll('.sp-input[type=range]').forEach(el=>{el.value=P[el.id.replace('p_','')]||0});
+  document.querySelectorAll('.sp-color').forEach(el=>{el.value=P[el.id.replace('p_','')]||'#000'});
+  document.querySelectorAll('.sp-toggle').forEach(el=>{el.classList.toggle('on',P[el.id.replace('p_','')]==='1'||P[el.id.replace('p_','')]===1)});
+  applySettings();
+};
+
+// Initialize
+loadParams();
+
+// Demo data
+const DEMO_DATA=[
+  {position:1,name:"ملك الروح",score:"98.4K",scoreNum:98400,avatar:"",type:"center"},
+  {position:2,name:"صقر العرب",score:"71.2K",scoreNum:71200,avatar:"",type:"r1"},
+  {position:3,name:"ريان البوان",score:"32.6K",scoreNum:32600,avatar:"",type:"r2"},
+  {position:4,name:"غيث",score:"54.8K",scoreNum:54800,avatar:"",type:"r3"},
+  {position:5,name:"همام",score:"18.9K",scoreNum:18900,avatar:"",type:"r4"}
+];
+
+function avatarProxy(url){return url?'/api/tiktok/avatar-proxy?url='+encodeURIComponent(url):''}
+function fallbackAvatar(name){return location.origin+'/tiklinux-logo.png?v=8'}
+function createSparkles(container,count,size){
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');s.className='sparkle';
+    const angle=(360/count)*i;const dist=size/2+8+Math.random()*12;
+    s.style.cssText=`top:${50+Math.sin(angle*Math.PI/180)*dist}%;left:${50+Math.cos(angle*Math.PI/180)*dist}%;width:${2+Math.random()*2}px;height:${2+Math.random()*2}px;animation-duration:${2+Math.random()*2}s;animation-delay:-${Math.random()*3}s;`;
+    container.appendChild(s);
+  }
+}
+
+function renderPlayers(data){
+  const container=document.getElementById('ranking');container.innerHTML='';
+  const sorted=[...data].sort((a,b)=>({center:0,r1:1,r2:2,r3:3,r4:4})[a.type]-({center:0,r1:1,r2:2,r3:3,r4:4})[b.type]);
+  sorted.forEach((p,i)=>{
+    const div=document.createElement('div');div.className='player player-'+p.type;div.id='player-'+p.type;
+    const avUrl=p.type==='r1'?R2IMG:(avatarProxy(p.avatar)||fallbackAvatar(p.name));
+    const isCenter=p.type==='center';const ringDelay=i*1.5;
+    let avHtml=`<div class="avatar-container"><div class="avatar-outer-ring${i%2?' reverse':''}" style="animation-delay:-${ringDelay}s"></div><div class="avatar-ring" style="animation-delay:-${ringDelay}s"></div><div class="avatar-glow" style="animation-delay:-${ringDelay}s"></div><img class="avatar-img" src="${avUrl}" onerror="this.src='${fallbackAvatar(p.name)}'" alt="${p.name}">`;
+    if(isCenter)avHtml+=`<div class="crown">👑</div>`;
+    avHtml+=`</div>`;
+    div.innerHTML=avHtml+`<div class="player-name">${p.name}</div>`+`<div class="score-pill"><span class="heart ${P.hb?'active':''}">❤</span>${p.score}</div>`;
+    if(isCenter)createSparkles(div.querySelector('.avatar-container'),8,140);
+    else if(p.type==='r1'||p.type==='r3')createSparkles(div.querySelector('.avatar-container'),5,80);
+    else createSparkles(div.querySelector('.avatar-container'),3,60);
+    container.appendChild(div);
+  });
+  setTimeout(drawConnections,100);
+  updateDisplay();
+}
+
+function drawConnections(){
+  if(!P.le)return;
+  const svg=document.getElementById('connectionsSvg');svg.innerHTML='';
+  const overlay=document.getElementById('overlay');const rect=overlay.getBoundingClientRect();const cx=rect.width/2;
+  const positions=[{id:'r2',dx:-160,dy:20},{id:'r1',dx:-80,dy:0},{id:'center',dx:0,dy:P.cy},{id:'r3',dx:80,dy:0},{id:'r4',dx:160,dy:20}];
+  const anchors=positions.map(p=>({id:p.id,x:cx+p.dx,y:rect.height/2+p.dy}));
+  for(let i=0;i<anchors.length-1;i++){
+    const a=anchors[i],b=anchors[i+1];
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+    line.style.stroke='var(--c1)';line.style.strokeWidth='2';line.style.opacity='.4';line.style.strokeLinecap='round';
+    line.style.animation=`lineGlow 4s ease-in-out infinite ${i*0.5}s,lineColor var(--cycle-speed) linear infinite ${i*2}s`;
+    svg.appendChild(line);
+  }
+}
+
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawConnections,150)});
+
+async function fetchData(){
+  if(!username)return DEMO_DATA;
+  try{const r=await fetch('/api/tiktok/live/top-likers/'+username);const d=await r.json();
+    if(d.found&&d.topLikers)return d.topLikers.slice(0,5).map((p,i)=>{
+      const score=p.likeCount||p.score||0;let type='r2';if(i===0)type='center';else if(i===1)type='r1';else if(i===2)type='r2';else if(i===3)type='r3';else type='r4';
+      return{position:i+1,name:p.nickname||p.uniqueId||'?',score:fmtScore(score),scoreNum:score,avatar:p.avatarUrl||'',type};
+    });}catch(e){}return DEMO_DATA;
+}
+function fmtScore(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toString()}
+
+async function update(){renderPlayers(await fetchData())}
+update();if(username)setInterval(update,5000);
+</script>
+</body>
+</html>

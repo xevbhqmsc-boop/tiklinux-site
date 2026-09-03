@@ -1,0 +1,13 @@
+{
+  "name": "Kurdistan",
+  "short_name": "Kurdistan",
+  "description": "أدوات بث TikTok المجانية من Kurdistan",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080E10",
+  "theme_color": "#E02519",
+  "icons": [
+    { "src": "/preview-bg.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/preview-bg.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

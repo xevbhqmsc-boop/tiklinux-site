@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هدف أحبني</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.goal{padding:16px 28px;background:rgba(0,0,0,.75);border-radius:16px;border:2px solid rgba(224,37,25,.4);backdrop-filter:blur(12px);text-align:center;min-width:200px}
+.goal .icon{font-size:32px;color:#E02519;margin-bottom:8px;animation:heart 1s ease-in-out infinite}
+.goal .label{font-size:12px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;margin-bottom:4px}
+.goal .count{font-size:36px;font-weight:900;color:#fff;line-height:1}
+.goal .sub{font-size:11px;color:#E02519;font-weight:600;margin-top:4px}
+@keyframes heart{0%,100%{transform:scale(1)}25%{transform:scale(1.2)}50%{transform:scale(1)}75%{transform:scale(1.15)}}
+</style>
+</head>
+<body>
+<div class="goal" id="goal">
+  <div class="icon"><i class="fas fa-heart"></i></div>
+  <div class="label">هدف أحبني</div>
+  <div class="count" id="count">0</div>
+  <div class="sub" id="sub"></div>
+</div>
+<script>
+const params=new URLSearchParams(location.search);
+const username=params.get('user')||'';
+let el=document.getElementById('goal');
+let countEl=document.getElementById('count');
+let subEl=document.getElementById('sub');
+
+async function check(){
+  try{
+    const r=await fetch('/api/tiktok/live/heart-me-count/'+username);
+    const d=await r.json();
+    if(d.found){
+      countEl.textContent=d.count||0;
+      if(d.initial){subEl.textContent='الهدف: '+d.initial;}
+    }
+  }catch(e){}
+}
+
+if(username){check();setInterval(check,3000);}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>last follower</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.follower{display:flex;align-items:center;gap:14px;padding:14px 24px;background:rgba(0,0,0,.75);border-radius:16px;border:2px solid rgba(224,37,25,.4);backdrop-filter:blur(12px);opacity:0;transform:translateY(20px) scale(.9);transition:all .5s cubic-bezier(.4,0,.2,1)}
+.follower.show{opacity:1;transform:translateY(0) scale(1)}
+.follower.hiding{opacity:0;transform:translateY(-20px) scale(.9);transition:all .4s ease}
+.follower .avatar{width:50px;height:50px;border-radius:50%;border:2px solid #E02519;object-fit:cover;background:#222}
+.follower .info{display:flex;flex-direction:column;gap:2px}
+.follower .label{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.follower .name{font-size:18px;color:#fff;font-weight:800}
+.follower .icon{font-size:24px;color:#E02519;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+</style>
+</head>
+<body>
+<div class="follower" id="follower">
+  <div class="icon"><i class="fas fa-user-plus"></i></div>
+  <img class="avatar" id="avatar" src="" alt="">
+  <div class="info">
+    <div class="label">&#1575;&#1582;&#1585; &#1605;&#1578;&#1575;&#1576;&#1593;</div>
+    <div class="name" id="name">-</div>
+  </div>
+</div>
+<script>
+var params=new URLSearchParams(location.search);
+var username=params.get('user')||'';
+var lastTs='';
+var el=document.getElementById('follower');
+var avatarEl=document.getElementById('avatar');
+var nameEl=document.getElementById('name');
+
+function show(){el.classList.remove('hiding');el.classList.add('show');}
+function hide(){el.classList.remove('show');el.classList.add('hiding');}
+
+async function check(){
+  try{
+    var r=await fetch('/api/tiktok/live/last-follower/'+username);
+    var d=await r.json();
+    if(d.found&&d.lastFollower){
+      var f=d.lastFollower;
+      var ts=f.timestamp||'';
+      if(ts&&ts!==lastTs){
+        lastTs=ts;
+        nameEl.textContent='@'+(f.nickname||f.uniqueId||'');
+        var av=f.avatarUrl||'';
+        if(av&&av.length>5){avatarEl.src=av;avatarEl.style.display='block';}
+        else{avatarEl.style.display='none';}
+        show();
+        setTimeout(hide,8000);
+      }
+    }
+  }catch(e){}
+}
+
+if(username){
+  check();
+  setInterval(check,2000);
+}
+</script>
+</body>
+</html>

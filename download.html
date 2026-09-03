@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurdistan Desktop — تحميل التطبيق</title>
+<link rel="icon" type="image/png" href="/tiklinux-logo.png?v=7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#080E10;color:#fff;min-height:100vh}
+.page{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+.back{display:flex;align-items:center;gap:8px;color:#888;text-decoration:none;font-size:13px;font-weight:600;margin-bottom:30px;transition:color .2s}
+.back:hover{color:#E02519}
+.hero{text-align:center;margin-bottom:50px}
+.hero img{width:100px;height:100px;border-radius:24px;margin:0 auto 24px;display:block;box-shadow:0 12px 50px rgba(224,37,25,.35);animation:glow 3s ease-in-out infinite;object-fit:cover}
+@keyframes glow{0%,100%{box-shadow:0 12px 50px rgba(224,37,25,.35)}50%{box-shadow:0 12px 60px rgba(224,37,25,.55),0 0 30px rgba(139,92,246,.2)}}
+.hero h1{font-size:36px;font-weight:900;margin-bottom:8px;background:linear-gradient(135deg,#fff,#ccc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .desc{font-size:16px;color:#aaa;line-height:1.7;max-width:600px;margin:0 auto 24px}
+
+.download-card{background:linear-gradient(135deg,rgba(224,37,25,.08),rgba(139,92,246,.05));border:1px solid rgba(224,37,25,.2);border-radius:20px;padding:32px;text-align:center;margin-bottom:30px;position:relative;overflow:hidden}
+.download-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(224,37,25,.08),transparent 60%);pointer-events:none}
+.download-card h2{font-size:22px;font-weight:800;margin-bottom:8px}
+.download-card .version{color:#888;font-size:13px;margin-bottom:20px}
+.download-card .version span{color:#E02519;font-weight:700}
+.btn-download{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:linear-gradient(135deg,#E02519,#c41f15);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;text-decoration:none}
+.btn-download:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(224,37,25,.4);filter:brightness(1.1)}
+.btn-download img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+.download-meta{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:16px;color:#888;font-size:12px}
+.download-meta i{margin-left:4px}
+
+.notice{background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.2);border-radius:12px;padding:16px 20px;margin-bottom:30px;font-size:12px;color:#eab308;line-height:1.8}
+.notice strong{display:block;margin-bottom:4px;font-size:13px}
+
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px}
+.feature{background:#0d1117;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:20px;text-align:center;transition:all .3s}
+.feature:hover{border-color:rgba(224,37,25,.2);transform:translateY(-2px)}
+.feature i{font-size:28px;color:#E02519;margin-bottom:10px}
+.feature h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.feature p{font-size:11px;color:#888}
+
+.specs{background:#0d1117;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;margin-bottom:30px}
+.specs h3{font-size:16px;font-weight:700;margin-bottom:16px;color:#E02519;display:flex;align-items:center;gap:8px}
+.specs ul{list-style:none}
+.specs li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;display:flex;align-items:center;gap:8px}
+.specs li:last-child{border-bottom:none}
+.specs li i{color:#22c55e;font-size:12px;min-width:16px}
+
+.steps{background:#0d1117;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px}
+.steps h3{font-size:16px;font-weight:700;margin-bottom:16px;color:#E02519}
+.step{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.step:last-child{margin-bottom:0}
+.step .num{width:28px;height:28px;border-radius:8px;background:rgba(224,37,25,.15);color:#E02519;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.step .text{flex:1}
+.step .text h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.step .text p{font-size:12px;color:#888;line-height:1.6}
+
+@media(max-width:640px){
+  .features{grid-template-columns:1fr}
+  .download-meta{flex-direction:column;gap:8px}
+  .hero h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="/" class="back"><i class="fas fa-arrow-right"></i> العودة للموقع</a>
+
+  <div class="hero">
+    <img src="tiklinux-logo.png?v=7" alt="Kurdistan">
+    <h1>Kurdistan Desktop</h1>
+    <p class="desc">التطبيق الرسمي لإدارة البث المباشر على TikTok من سطح المكتب مع ميزات الرد التلقائي والتحكم الكامل.</p>
+  </div>
+
+  <div class="download-card">
+    <img src="tiklinux-logo.png?v=7" alt="Kurdistan" style="width:60px;height:60px;border-radius:14px;margin:0 auto 12px;display:block;object-fit:cover;box-shadow:0 4px 20px rgba(224,37,25,.3)">
+    <h2>حمّل Kurdistan Desktop</h2>
+    <div class="version">الإصدار <span>1.0.0</span></div>
+    <a class="btn-download" href="/download">
+      <img src="tiklinux-logo.png?v=7" alt="">
+      Download for Windows
+    </a>
+    <div class="download-meta">
+      <span><i class="fab fa-windows"></i> Windows 10/11 — 64-bit</span>
+      <span><i class="fas fa-weight-hanging"></i> ~87 MB</span>
+      <span><i class="fas fa-code-branch"></i> v1.0.0</span>
+    </div>
+  </div>
+
+  <div class="download-card" style="background:linear-gradient(135deg,rgba(0,200,83,.08),rgba(0,200,83,.03));border-color:rgba(0,200,83,.2)">
+
+
+
+  <div class="notice">
+    <strong><i class="fas fa-shield-halved"></i> ملاحظة أمنية</strong>
+    قد يظهر تحذير "هذا الملف غير معتاد" من المتصفح أو Windows Defender عند التحميل. هذا طبيعي لأن الملف غير موقّع رقميًا بعد. للتجاوز: اضغط "الإبقاء" أو "Keep" ثم "Continue anyway". التطبيق آمن تماماً ولا يحتوي على أي كود ضار.
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <i class="fas fa-tv"></i>
+      <h4>نافذة Desktop حقيقية</h4>
+      <p>application في نافذة Windows مستقلة بدون متصفح</p>
+    </div>
+    <div class="feature">
+      <i class="fas fa-arrows-rotate"></i>
+      <h4>تحديث تلقائي</h4>
+      <p>يتحقق من التحديثات ويحمّلها تلقائياً</p>
+    </div>
+    <div class="feature">
+      <i class="fas fa-bolt"></i>
+      <h4>سريع وخفيف</h4>
+      <p>يفتح في ثانية واحدة</p>
+    </div>
+    <div class="feature">
+      <i class="fas fa-wifi"></i>
+      <h4>كشف الإنترنت</h4>
+      <p>يعرض رسالة عند انقطاع الإنترنت</p>
+    </div>
+    <div class="feature">
+      <i class="fas fa-shield-halved"></i>
+      <h4>آمن ومغلق</h4>
+      <p>Context Isolation و Preload API</p>
+    </div>
+    <div class="feature">
+      <i class="fas fa-desktop"></i>
+      <h4>تثبيت كامل</h4>
+      <p>Desktop + Start Menu + Uninstall</p>
+    </div>
+  </div>
+
+  <div class="specs">
+    <h3><i class="fas fa-list-check"></i> المتطلبات</h3>
+    <ul>
+      <li><i class="fas fa-check"></i> Windows 10 64-bit أو أحدث</li>
+      <li><i class="fas fa-check"></i> Windows 11 64-bit</li>
+      <li><i class="fas fa-check"></i> اتصال بالإنترنت مطلوب</li>
+      <li><i class="fas fa-check"></i> 4 GB RAM (موصى به)</li>
+      <li><i class="fas fa-check"></i> 200 MB مساحة فارغة</li>
+    </ul>
+  </div>
+
+  <div class="steps">
+    <h3><i class="fas fa-list-check"></i> طريقة التثبيت</h3>
+    <div class="step">
+      <div class="num">1</div>
+      <div class="text">
+        <h4>حمّل ملف التثبيت</h4>
+        <p>اضغط زر "Download for Windows" أعلاه</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="text">
+        <h4>شغّل ملف التثبيت</h4>
+        <p>اضغط مرتين على Kurdistan-Desktop-1.0.0-Setup.exe واختر مكان التثبيت</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="text">
+        <h4>ابدأ الاستخدام</h4>
+        <p>يظهر اختصار على Desktop و Start Menu — اضغط عليه لتشغيل التطبيق</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

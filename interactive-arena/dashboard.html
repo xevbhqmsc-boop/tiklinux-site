@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Arena - Kurdistan</title>
+<link rel="icon" type="image/png" href="/tiklinux-logo.png?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#080E10;color:#fff;min-height:100vh}
+.page{max-width:1100px;margin:0 auto;padding:30px 20px}
+.back{display:flex;align-items:center;gap:8px;color:#888;text-decoration:none;font-size:13px;font-weight:600;margin-bottom:24px;transition:color .2s}
+.back:hover{color:#E02519}
+.header{display:flex;align-items:center;gap:16px;margin-bottom:30px}
+.header-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#E02519,#c41f15);display:flex;align-items:center;justify-content:center;font-size:22px}
+.header h1{font-size:24px;font-weight:900}
+.header p{font-size:13px;color:#888}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.card{background:#0d1117;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;transition:all .3s}
+.card:hover{border-color:rgba(224,37,25,.2)}
+.card h3{font-size:14px;font-weight:800;color:#E02519;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.row label{font-size:12px;color:#aaa}
+.toggle{width:36px;height:20px;border-radius:10px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;transition:all .3s}
+.toggle.on{background:rgba(224,37,25,.6)}
+.toggle::after{content:'';position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:all .3s}
+.toggle.on::after{right:18px}
+select,input[type=number]{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;padding:6px 10px;border-radius:8px;font-family:inherit;font-size:12px;outline:none;width:120px}
+select:focus,input:focus{border-color:#E02519}
+.url-box{display:flex;align-items:center;gap:8px;background:#0d1117;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 16px;margin-bottom:20px}
+.url-box input{flex:1;background:transparent;border:none;color:#fff;font-family:monospace;font-size:12px;outline:none}
+.url-box button{background:linear-gradient(135deg,#E02519,#c41f15);color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;white-space:nowrap}
+.btn{padding:10px 20px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#E02519,#c41f15);color:#fff}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-secondary{background:rgba(255,255,255,.06);color:#aaa;border:1px solid rgba(255,255,255,.1)}
+.btn-secondary:hover{background:rgba(255,255,255,.1);color:#fff}
+.actions{display:flex;gap:10px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="/" class="back"><i class="fas fa-arrow-right"></i> العودة</a>
+  <div class="header">
+    <div class="header-icon"><i class="fas fa-gamepad"></i></div>
+    <div><h1>Interactive Arena</h1><p>حوّل تفاعل观众 إلى لعبة حية فوق البث</p></div>
+  </div>
+
+  <div class="url-box">
+    <i class="fas fa-link" style="color:#888"></i>
+    <input type="text" id="obsUrl" readonly>
+    <button onclick="copyUrl()"><i class="fas fa-copy"></i> نسخ</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><i class="fas fa-gamepad"></i> Arena</h3>
+      <div class="row"><label>تشغيل Arena</label><div class="toggle on" id="cfg_enabled"></div></div>
+      <div class="row"><label>Theme</label><select id="cfg_theme"><option value="neon">Neon</option><option value="fire">Fire</option><option value="ice">Ice</option><option value="toxic">Toxic</option><option value="galaxy">Galaxy</option></select></div>
+      <div class="row"><label>عدد الشخصيات</label><input type="number" id="cfg_maxAvatars" value="50" min="5" max="200"></div>
+      <div class="row"><label>سرعة الشخصيات</label><input type="number" id="cfg_avatarSpeed" value="2" min="0.5" max="8" step="0.5"></div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-dragon"></i> Boss & Waves</h3>
+      <div class="row"><label>تفعيل Boss</label><div class="toggle on" id="cfg_bossEnabled"></div></div>
+      <div class="row"><label>تفعيل Waves</label><div class="toggle on" id="cfg_waveEnabled"></div></div>
+      <div class="row"><label>حجم الموجة</label><input type="number" id="cfg_waveSize" value="10" min="3" max="50"></div>
+      <div class="row"><label>الهدف</label><input type="number" id="cfg_goalTarget" value="50000" min="1000" step="1000"></div>
+      <div class="row"><label>ضرر لكل Like</label><input type="number" id="cfg_damagePerLike" value="1" min="1" max="100"></div>
+      <div class="row"><label>ضرر لكل هدية</label><input type="number" id="cfg_damagePerGift" value="10" min="1" max="1000"></div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-user"></i> الشخصيات</h3>
+      <div class="row"><label>إظهار الأسماء</label><div class="toggle on" id="cfg_showUsernames"></div></div>
+      <div class="row"><label>إظهار التعليقات</label><div class="toggle on" id="cfg_showComments"></div></div>
+      <div class="row"><label>نظام XP</label><div class="toggle on" id="cfg_xpEnabled"></div></div>
+      <div class="row"><label>أرقام الضرر</label><div class="toggle on" id="cfg_damageNumbers"></div></div>
+      <div class="row"><label>اهتزاز الشاشة</label><div class="toggle on" id="cfg_screenShake"></div></div>
+      <div class="row"><label>المؤثرات السينمائية</label><div class="toggle on" id="cfg_cinematicEffects"></div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> حفظ الإعدادات</button>
+    <button class="btn btn-secondary" onclick="resetConfig()"><i class="fas fa-redo"></i> إعادة تعيين</button>
+    <button class="btn btn-secondary" onclick="testArena()"><i class="fas fa-play"></i> اختبار</button>
+  </div>
+</div>
+<script>
+let config = {};
+
+async function loadConfig() {
+  try {
+    const r = await fetch('/api/arena/config');
+    config = await r.json();
+    applyConfig();
+  } catch(e) { console.error(e); }
+}
+
+function applyConfig() {
+  document.getElementById('obsUrl').value = location.origin + '/interactive-arena/overlay.html';
+  Object.keys(config).forEach(k => {
+    const el = document.getElementById('cfg_' + k);
+    if (!el) return;
+    if (el.classList.contains('toggle')) {
+      el.classList.toggle('on', !!config[k]);
+    } else {
+      el.value = config[k];
+    }
+  });
+}
+
+function collectConfig() {
+  const c = {};
+  document.querySelectorAll('[id^="cfg_"]').forEach(el => {
+    const key = el.id.replace('cfg_', '');
+    if (el.classList.contains('toggle')) c[key] = el.classList.contains('on');
+    else if (el.type === 'number') c[key] = parseFloat(el.value);
+    else c[key] = el.value;
+  });
+  return c;
+}
+
+async function saveConfig() {
+  config = collectConfig();
+  try {
+    await fetch('/api/arena/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) });
+    alert('تم الحفظ!');
+  } catch(e) { alert('خطأ'); }
+}
+
+function resetConfig() {
+  if (confirm('إعادة تعيين جميع الإعدادات؟')) location.reload();
+}
+
+function testArena() {
+  window.open('/interactive-arena/overlay.html', '_blank', 'width=1920,height=1080');
+}
+
+function copyUrl() {
+  navigator.clipboard.writeText(document.getElementById('obsUrl').value).then(() => {
+    alert('تم النسخ!');
+  });
+}
+
+document.querySelectorAll('.toggle').forEach(el => {
+  el.onclick = () => el.classList.toggle('on');
+});
+
+loadConfig();
+</script>
+</body>
+</html>

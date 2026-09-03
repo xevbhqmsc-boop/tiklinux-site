@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Challenge</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.challenge{display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transition:all .5s ease;transform:scale(.9)}
+.challenge.show{opacity:1;transform:scale(1)}
+.teams{display:flex;gap:40px;align-items:center}
+.team{text-align:center;padding:20px 30px;background:rgba(0,0,0,.7);border-radius:16px;backdrop-filter:blur(10px);min-width:160px;border:2px solid rgba(255,255,255,.1);transition:all .3s}
+.team.winning{border-color:var(--team-color);box-shadow:0 0 30px var(--team-color-glow)}
+.team .name{font-size:14px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:8px}
+.team .gift-icon{font-size:36px;margin-bottom:8px;animation:pulse 2s ease-in-out infinite}
+.team .score{font-size:42px;font-weight:900;color:#fff;line-height:1}
+.team .score-label{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+.vs{font-size:28px;font-weight:900;color:rgba(255,255,255,.3);text-shadow:0 0 20px rgba(255,255,255,.1)}
+.timer{font-size:20px;font-weight:700;color:#f59e0b;background:rgba(0,0,0,.6);padding:8px 20px;border-radius:30px;backdrop-filter:blur(10px)}
+.timer.ending{color:#ef4444;animation:timerPulse .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="challenge" id="challenge">
+  <div class="timer" id="timer">02:00</div>
+  <div class="teams">
+    <div class="team" id="team1" style="--team-color:#f59e0b;--team-color-glow:rgba(245,158,11,.3)">
+      <div class="name" id="team1Name">الفريق 1</div>
+      <div class="gift-icon" id="team1Gift">🌹</div>
+      <div class="score" id="team1Score">0</div>
+      <div class="score-label">نقطة</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="team" id="team2" style="--team-color:#8b5cf6;--team-color-glow:rgba(139,92,246,.3)">
+      <div class="name" id="team2Name">الفريق 2</div>
+      <div class="gift-icon" id="team2Gift">👑</div>
+      <div class="score" id="team2Score">0</div>
+      <div class="score-label">نقطة</div>
+    </div>
+  </div>
+</div>
+<script>
+const GIFT_ICONS={rose:'🌹',heart:'❤️',star:'⭐',panda:'🐼',lion:'🦁',queen:'👑',plane:'✈️',rocket:'🚀',diamond:'💎'};
+let s={team1:0,team2:0,time:120,running:false,team1Name:'الفريق 1',team2Name:'الفريق 2',team1Gift:'rose',team2Gift:'queen',duration:120};
+const params=new URLSearchParams(location.search);
+const isMock=params.get('mock')==='1';
+
+function updateUI(){
+  document.getElementById('team1Name').textContent=s.team1Name;
+  document.getElementById('team2Name').textContent=s.team2Name;
+  document.getElementById('team1Gift').textContent=GIFT_ICONS[s.team1Gift]||'🎁';
+  document.getElementById('team2Gift').textContent=GIFT_ICONS[s.team2Gift]||'🎁';
+  document.getElementById('team1Score').textContent=s.team1;
+  document.getElementById('team2Score').textContent=s.team2;
+  const m=Math.floor(s.time/60),sec=s.time%60;
+  const timerEl=document.getElementById('timer');
+  timerEl.textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  timerEl.classList.toggle('ending',s.time<=10&&s.running);
+  document.getElementById('team1').classList.toggle('winning',s.team1>s.team2);
+  document.getElementById('team2').classList.toggle('winning',s.team2>s.team1);
+}
+
+setInterval(()=>{
+  if(s.running&&s.time>0){s.time--;updateUI();}
+  if(s.time<=0)s.running=false;
+},1000);
+
+async function loadSettings(){
+  try{
+    const r=await fetch('/api/challenges/load');
+    const data=await r.json();
+    if(data.settings&&data.settings.gift){
+      const g=data.settings.gift;
+      s.team1Name=g.team1Name||s.team1Name;
+      s.team2Name=g.team2Name||s.team2Name;
+      s.team1Gift=g.team1Gift||s.team1Gift;
+      s.team2Gift=g.team2Gift||s.team2Gift;
+      s.duration=g.duration||s.duration;
+      s.time=s.duration;
+    }
+    if(data.scores){s.team1=data.scores.team1||0;s.team2=data.scores.team2||0;}
+    updateUI();
+    document.getElementById('challenge').classList.add('show');
+  }catch(e){document.getElementById('challenge').classList.add('show');}
+}
+
+if(isMock){
+  s.team1Name='الفريق 1';s.team2Name='الفريق 2';
+  s.team1Gift='rose';s.team2Gift='queen';
+  s.team1=45;s.team2=38;s.time=90;s.running=true;
+  updateUI();document.getElementById('challenge').classList.add('show');
+} else {
+  loadSettings();
+  const evtSource=new EventSource('/api/challenges/events');
+  evtSource.onmessage=function(e){
+    try{
+      const d=JSON.parse(e.data);
+      if(d.type==='gift_update'){s.team1=d.team1||0;s.team2=d.team2||0;updateUI();}
+      if(d.type==='gift_control'){
+        if(d.action==='start'){s.running=true;}
+        if(d.action==='pause'){s.running=false;}
+        if(d.action==='reset'){s.team1=0;s.team2=0;s.time=s.duration;s.running=false;updateUI();}
+      }
+      if(d.type==='gift_settings'){
+        if(d.team1Name)s.team1Name=d.team1Name;
+        if(d.team2Name)s.team2Name=d.team2Name;
+        if(d.team1Gift)s.team1Gift=d.team1Gift;
+        if(d.team2Gift)s.team2Gift=d.team2Gift;
+        if(d.duration){s.duration=d.duration;s.time=d.duration;}
+        updateUI();
+      }
+    }catch(ex){}
+  };
+}
+</script>
+</body>
+</html>

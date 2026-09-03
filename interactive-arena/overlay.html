@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Interactive Arena</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
+canvas{display:block;width:1920px;height:1080px}
+#connecting{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#888;font:14px sans-serif;z-index:99}
+</style>
+</head>
+<body>
+<canvas id="arena" width="1920" height="1080"></canvas>
+<div id="connecting">Connecting...</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const canvas = document.getElementById('arena');
+const ctx = canvas.getContext('2d');
+const connectingEl = document.getElementById('connecting');
+let frameData = null;
+let lastFrame = 0;
+
+const starField = [];
+for (let i = 0; i < 80; i++) {
+  starField.push({ x: Math.random() * 1920, y: Math.random() * 1080, size: Math.random() * 2 + 0.5, speed: Math.random() * 0.3 + 0.1, brightness: Math.random() });
+}
+
+const themeColors = {
+  neon: { primary: '#00f0ff', secondary: '#ff00e6', accent: '#39ff14' },
+  fire: { primary: '#ff4500', secondary: '#ff8c00', accent: '#ffd700' },
+  ice: { primary: '#00bfff', secondary: '#1e90ff', accent: '#e0f7fa' },
+  toxic: { primary: '#39ff14', secondary: '#7fff00', accent: '#00ff7f' },
+  galaxy: { primary: '#9b59b6', secondary: '#8e44ad', accent: '#3498db' },
+};
+
+const sounds = {
+  like: null, comment: null, gift: null, combo: null, bossHit: null, bossDefeat: null,
+  waveStart: null, bossSpawn: null,
+};
+
+function playSound(name, volume = 0.3) {
+  try {
+    if (!sounds[name]) {
+      const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx2.createOscillator();
+      const gain = ctx2.createGain();
+      osc.connect(gain);
+      gain.connect(ctx2.destination);
+      gain.gain.value = volume;
+      const freqMap = { like: 880, comment: 660, gift: 1100, combo: 1320, bossHit: 220, bossDefeat: 1760, waveStart: 440, bossSpawn: 165 };
+      osc.frequency.value = freqMap[name] || 440;
+      osc.type = name.includes('boss') ? 'sawtooth' : 'sine';
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx2.close(); }, 150);
+    } else {
+      sounds[name].play().catch(() => {});
+    }
+  } catch {}
+}
+
+// Socket.IO connection
+const socket = io({ transports: ['websocket', 'polling'] });
+
+socket.on('connect', () => {
+  connectingEl.style.display = 'none';
+  console.log('Connected to Arena server');
+  socket.emit('arena_start');
+});
+
+socket.on('disconnect', () => {
+  connectingEl.style.display = 'block';
+  connectingEl.textContent = 'Reconnecting...';
+});
+
+socket.on('arena_frame', (data) => {
+  frameData = data;
+});
+
+socket.on('arena_event', (evt) => {
+  if (evt.event === 'boss_spawn') playSound('bossSpawn', 0.4);
+  else if (evt.event === 'boss_defeat') playSound('bossDefeat', 0.5);
+  else if (evt.event === 'wave_start') playSound('waveStart', 0.3);
+});
+
+function render(ts) {
+  requestAnimationFrame(render);
+  const dt = Math.min((ts - lastFrame) / 1000, 0.05);
+  lastFrame = ts;
+  ctx.clearRect(0, 0, 1920, 1080);
+  if (!frameData) return;
+  const data = frameData;
+  const colors = themeColors[data.config?.theme] || themeColors.neon;
+
+  // Star field
+  for (const star of starField) {
+    star.x -= star.speed;
+    if (star.x < 0) { star.x = 1920; star.y = Math.random() * 1080; }
+    const alpha = 0.3 + Math.sin(ts * 0.002 + star.brightness * 10) * 0.2;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Arena border
+  ctx.strokeStyle = colors.primary;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.3 + Math.sin(ts * 0.002) * 0.1;
+  ctx.strokeRect(20, 20, 1880, 1040);
+  ctx.globalAlpha = 1;
+
+  // Avatars
+  if (data.avatars) {
+    for (const a of data.avatars) {
+      if (a.opacity <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = a.opacity;
+      const dy = a.y + (a.jumpHeight || 0);
+      ctx.fillStyle = a.color;
+      ctx.shadowColor = a.color;
+      ctx.shadowBlur = a.shielded ? 15 : 5;
+      const s = a.size;
+      ctx.fillRect(a.x - s / 2, dy - s / 2, s, s);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(a.x - s / 4, dy - s / 4, s / 2, s / 2);
+      ctx.fillStyle = a.color;
+      ctx.fillRect(a.x - s / 8, dy - s / 8, s / 4, s / 4);
+      ctx.shadowBlur = 0;
+      if (a.shielded) {
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.5 + Math.sin(ts * 0.005) * 0.3;
+        ctx.beginPath();
+        ctx.arc(a.x, dy, s / 2 + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = a.opacity;
+      }
+      if (data.config?.showUsernames !== false) {
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('@' + a.username, a.x, dy - s / 2 - 6);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Boss
+  if (data.boss && data.bossActive) {
+    const boss = data.boss;
+    ctx.save();
+    if (boss.hitFlash > 0) ctx.globalAlpha = 0.5 + Math.sin(ts * 0.03) * 0.5;
+    ctx.fillStyle = boss.rageMode ? '#ff0000' : colors.secondary;
+    ctx.shadowColor = boss.rageMode ? '#ff0000' : colors.secondary;
+    ctx.shadowBlur = 30;
+    const s = boss.size;
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y - s);
+    ctx.lineTo(boss.x + s * 0.8, boss.y - s * 0.3);
+    ctx.lineTo(boss.x + s, boss.y + s * 0.5);
+    ctx.lineTo(boss.x + s * 0.5, boss.y + s);
+    ctx.lineTo(boss.x - s * 0.5, boss.y + s);
+    ctx.lineTo(boss.x - s, boss.y + s * 0.5);
+    ctx.lineTo(boss.x - s * 0.8, boss.y - s * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(boss.x - 12, boss.y - 15, 8, 8);
+    ctx.fillRect(boss.x + 4, boss.y - 15, 8, 8);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(boss.x - 10, boss.y - 13, 4, 4);
+    ctx.fillRect(boss.x + 6, boss.y - 13, 4, 4);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(boss.name, boss.x, boss.y - s - 20);
+    const hpW = 120, hpH = 8;
+    const hpX = boss.x - hpW / 2, hpY = boss.y - s - 12;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(hpX - 1, hpY - 1, hpW + 2, hpH + 2);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(hpX, hpY, hpW, hpH);
+    const hpPct = boss.hp / boss.maxHP;
+    ctx.fillStyle = hpPct > 0.5 ? '#22c55e' : hpPct > 0.25 ? '#f59e0b' : '#ef4444';
+    ctx.fillRect(hpX, hpY, hpW * hpPct, hpH);
+    ctx.fillStyle = '#fff';
+    ctx.font = '9px "Segoe UI", sans-serif';
+    ctx.fillText(`LV.${boss.level}`, boss.x, boss.y - s - 26);
+    if (boss.attacking) {
+      ctx.strokeStyle = boss.rageMode ? '#ff0000' : colors.accent;
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.arc(boss.x, boss.y, boss.size + 20 + Math.sin(ts * 0.02) * 10, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Effects
+  if (data.effects) {
+    for (const e of data.effects) {
+      const p = e.time / e.duration;
+      ctx.save();
+      if (e.type === 'explosion') {
+        const r = p * 200 * (e.scale || 1);
+        ctx.globalAlpha = 1 - p;
+        const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, r);
+        g.addColorStop(0, 'rgba(255,200,50,1)');
+        g.addColorStop(0.4, 'rgba(255,100,0,0.8)');
+        g.addColorStop(1, 'rgba(255,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (e.type === 'combo') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#FFD700';
+        ctx.font = `bold ${40 + p * 20}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#FFD700';
+        ctx.shadowBlur = 20;
+        ctx.fillText(`${e.count}x COMBO!`, e.x, e.y - p * 30);
+      } else if (e.type === 'speech_bubble') {
+        ctx.globalAlpha = 1 - p * 0.5;
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.font = '11px "Segoe UI", sans-serif';
+        const tw = ctx.measureText(e.text).width + 16;
+        ctx.beginPath();
+        ctx.roundRect(e.x - tw / 2, e.y - 20 - p * 10, tw, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.text, e.x, e.y - 4 - p * 10);
+      } else if (e.type === 'power_boost') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#39ff14';
+        ctx.font = 'bold 14px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('POWER UP!', e.x, e.y - p * 30);
+      } else if (e.type === 'xp_gain') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#FFD700';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.text, e.x, e.y - p * 20);
+      } else if (e.type === 'boss_defeat') {
+        ctx.globalAlpha = 1 - p;
+        for (let i = 0; i < 20; i++) {
+          const angle = (i / 20) * Math.PI * 2;
+          const dist = p * 300;
+          ctx.fillStyle = `hsl(${i * 18}, 100%, 50%)`;
+          ctx.beginPath();
+          ctx.arc(e.x + Math.cos(angle) * dist, e.y + Math.sin(angle) * dist, 5 * (1 - p), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#FFD700';
+        ctx.font = `bold ${30 + p * 30}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#FFD700';
+        ctx.shadowBlur = 30;
+        ctx.fillText('BOSS DEFEATED!', e.x, e.y - p * 50);
+      } else if (e.type === 'batch_like') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#FF6B6B';
+        ctx.font = `bold ${16 + Math.min(e.count, 100) * 0.2}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`+${e.count} LIKES`, e.x, e.y - p * 40);
+      } else if (e.type === 'meteor') {
+        const my = e.y + p * ((e.targetY || 600) - e.y);
+        ctx.globalAlpha = 1 - p * 0.3;
+        ctx.fillStyle = '#ff4500';
+        ctx.shadowColor = '#ff4500';
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(e.x, my, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (e.type === 'rage_mode') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = '#ff0000';
+        ctx.font = `bold ${20 + p * 10}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#ff0000';
+        ctx.shadowBlur = 20;
+        ctx.fillText('RAGE MODE!', e.x, e.y - 60 - p * 30);
+      } else if (e.type === 'boss_spawn') {
+        ctx.globalAlpha = 1 - p;
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, p * 300, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (e.type === 'boss_attack') {
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = 'rgba(255,0,0,0.3)';
+        ctx.fillRect(0, e.y, 1920, 1080 - e.y);
+      } else if (e.type === 'shield') {
+        ctx.globalAlpha = (1 - p) * 0.5;
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 30 + p * 10, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Damage numbers
+  if (data.damageNumbers) {
+    for (const d of data.damageNumbers) {
+      ctx.save();
+      ctx.globalAlpha = d.opacity;
+      ctx.fillStyle = '#FFD700';
+      ctx.font = 'bold 16px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 4;
+      ctx.fillText('-' + d.text, d.x, d.y);
+      ctx.restore();
+    }
+  }
+
+  // Wave info
+  if (data.currentWave > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    ctx.roundRect(960 - 80, 10, 160, 28, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`WAVE ${data.currentWave}`, 960, 28);
+    ctx.restore();
+  }
+
+  // Goal bar
+  if (data.goalTarget > 0) {
+    const pct = Math.min(1, data.goalProgress / data.goalTarget);
+    const barW = 300, barH = 12;
+    const barX = 960 - barW / 2, barY = 1040;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.beginPath();
+    ctx.roundRect(barX - 4, barY - 4, barW + 8, barH + 8, 6);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.fillRect(barX, barY, barW, barH);
+    const grad = ctx.createLinearGradient(barX, 0, barX + barW * pct, 0);
+    grad.addColorStop(0, colors.primary);
+    grad.addColorStop(1, colors.accent);
+    ctx.fillStyle = grad;
+    ctx.fillRect(barX, barY, barW * pct, barH);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.font = 'bold 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${data.goalProgress.toLocaleString()} / ${data.goalTarget.toLocaleString()}`, 960, barY + barH - 1);
+    ctx.fillStyle = '#aaa';
+    ctx.font = '9px "Segoe UI", sans-serif';
+    ctx.fillText(data.bossActive ? 'BOSS HP' : 'GOAL', 960, barY - 6);
+    ctx.restore();
+  }
+
+  // Combo
+  if (data.combo > 0) {
+    ctx.save();
+    ctx.fillStyle = '#FFD700';
+    ctx.font = 'bold 24px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 15;
+    ctx.fillText(`${data.combo}x COMBO`, 1890, 60);
+    ctx.restore();
+  }
+
+  // Stats
+  if (data.running) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.roundRect(10, 10, 140, 60, 8);
+    ctx.fill();
+    ctx.fillStyle = '#aaa';
+    ctx.font = '10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`\u2764 ${data.totalLikes.toLocaleString()}`, 20, 28);
+    ctx.fillText(`\uD83C\uDF81 ${data.totalGifts.toLocaleString()}`, 20, 42);
+    ctx.fillText(`\uD83D\uDCAC ${data.totalComments.toLocaleString()}`, 20, 56);
+    ctx.restore();
+  }
+}
+
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

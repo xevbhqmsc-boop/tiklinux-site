@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Scores</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.scores{display:flex;align-items:center;gap:40px;opacity:0;transition:all .5s ease;transform:scale(.9)}
+.scores.show{opacity:1;transform:scale(1)}
+.team{text-align:center;min-width:140px}
+.team .name{font-size:16px;font-weight:800;margin-bottom:12px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.team .score{font-size:64px;font-weight:900;line-height:1;text-shadow:0 0 40px var(--glow);transition:all .3s}
+.team .score.pop{animation:scorePop .3s ease-out}
+.vs{font-size:32px;font-weight:900;color:rgba(255,255,255,.2);text-shadow:0 0 20px rgba(255,255,255,.05)}
+@keyframes scorePop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="scores" id="scores">
+  <div class="team" id="team1">
+    <div class="name" id="team1Name" style="color:#ff0000">الفريق 1</div>
+    <div class="score" id="team1Score" style="--glow:rgba(255,0,0,.3);color:#ff0000">0</div>
+  </div>
+  <div class="vs">VS</div>
+  <div class="team" id="team2">
+    <div class="name" id="team2Name" style="color:#0008ff">الفريق 2</div>
+    <div class="score" id="team2Score" style="--glow:rgba(0,8,255,.3);color:#0008ff">0</div>
+  </div>
+</div>
+<script>
+let s={team1:0,team2:0,team1Name:'الفريق 1',team2Name:'الفريق 2',team1Color:'#ff0000',team2Color:'#0008ff'};
+const params=new URLSearchParams(location.search);
+const isMock=params.get('mock')==='1';
+
+function updateUI(){
+  document.getElementById('team1Name').textContent=s.team1Name;
+  document.getElementById('team2Name').textContent=s.team2Name;
+  document.getElementById('team1Name').style.color=s.team1Color;
+  document.getElementById('team2Name').style.color=s.team2Color;
+  document.getElementById('team1Score').style.color=s.team1Color;
+  document.getElementById('team1Score').style.setProperty('--glow',s.team1Color+'4d');
+  document.getElementById('team2Score').style.color=s.team2Color;
+  document.getElementById('team2Score').style.setProperty('--glow',s.team2Color+'4d');
+  document.getElementById('team1Score').textContent=s.team1;
+  document.getElementById('team2Score').textContent=s.team2;
+}
+
+function popScore(team){
+  const el=document.getElementById(team+'Score');
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+}
+
+async function loadSettings(){
+  try{
+    const r=await fetch('/api/challenges/load');
+    const data=await r.json();
+    if(data.settings&&data.settings.scores){
+      const sc=data.settings.scores;
+      s.team1Name=sc.team1Name||s.team1Name;
+      s.team2Name=sc.team2Name||s.team2Name;
+      s.team1Color=sc.team1Color||s.team1Color;
+      s.team2Color=sc.team2Color||s.team2Color;
+    }
+    if(data.scores){s.team1=data.scores.team1||0;s.team2=data.scores.team2||0;}
+    updateUI();document.getElementById('scores').classList.add('show');
+  }catch(e){document.getElementById('scores').classList.add('show');}
+}
+
+if(isMock){
+  s.team1=150;s.team2=120;
+  updateUI();document.getElementById('scores').classList.add('show');
+} else {
+  loadSettings();
+  const evtSource=new EventSource('/api/challenges/events');
+  evtSource.onmessage=function(e){
+    try{
+      const d=JSON.parse(e.data);
+      if(d.type==='scores_update'){
+        if(d.team1!==undefined){s.team1=d.team1;popScore('team1');}
+        if(d.team2!==undefined){s.team2=d.team2;popScore('team2');}
+        updateUI();
+      }
+      if(d.type==='scores_settings'){
+        if(d.team1Name)s.team1Name=d.team1Name;
+        if(d.team2Name)s.team2Name=d.team2Name;
+        if(d.team1Color)s.team1Color=d.team1Color;
+        if(d.team2Color)s.team2Color=d.team2Color;
+        updateUI();
+      }
+      if(d.type==='scores_reset'){s.team1=0;s.team2=0;updateUI();}
+    }catch(ex){}
+  };
+}
+</script>
+</body>
+</html>

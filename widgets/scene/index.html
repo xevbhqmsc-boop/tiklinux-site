@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurdistan Scene</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;overflow:hidden}
+.scene{position:relative;width:100vw;height:100vh}
+.scene iframe{position:absolute;border:none}
+</style>
+</head>
+<body>
+<div class="scene" id="scene"></div>
+<script>
+(async()=>{
+  const params = new URLSearchParams(window.location.search);
+  const scene = params.get('scene') || '1';
+  try{
+    const r = await fetch('/api/scenes/load?scene='+scene);
+    const data = await r.json();
+    if(!data.layers||!data.layers.length) return;
+    const container = document.getElementById('scene');
+    container.style.width = (data.canvasWidth||1920)+'px';
+    container.style.height = (data.canvasHeight||1080)+'px';
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scale = Math.min(vw/(data.canvasWidth||1920), vh/(data.canvasHeight||1080));
+    container.style.transform = 'scale('+scale+')';
+    container.style.transformOrigin = 'top left';
+    data.layers.forEach(layer=>{
+      if(!layer.visible) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = location.origin + layer.widget.path + layer.username;
+      iframe.style.left = layer.x+'px';
+      iframe.style.top = layer.y+'px';
+      iframe.style.width = layer.width+'px';
+      iframe.style.height = layer.height+'px';
+      iframe.style.zIndex = layer.zIndex||0;
+      iframe.style.position = 'absolute';
+      iframe.style.border = 'none';
+      container.appendChild(iframe);
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

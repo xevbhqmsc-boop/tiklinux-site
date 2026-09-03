@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آخر دعم</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:'Segoe UI',Tahoma,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;width:100vw}
+.gift{display:flex;align-items:center;gap:14px;padding:14px 24px;background:rgba(0,0,0,.75);border-radius:16px;border:2px solid rgba(245,158,11,.4);backdrop-filter:blur(12px);opacity:0;transform:translateY(20px) scale(.9);transition:all .5s cubic-bezier(.4,0,.2,1)}
+.gift.show{opacity:1;transform:translateY(0) scale(1)}
+.gift.hiding{opacity:0;transform:translateY(-20px) scale(.9)}
+.gift .avatar{width:50px;height:50px;border-radius:50%;border:2px solid #f59e0b;object-fit:cover;background:#222}
+.gift .info{display:flex;flex-direction:column;gap:2px}
+.gift .label{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.gift .name{font-size:18px;color:#fff;font-weight:800}
+.gift .gift-name{font-size:12px;color:#f59e0b;font-weight:600}
+.gift .icon{font-size:24px;color:#f59e0b;animation:bounce 1s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+</style>
+</head>
+<body>
+<div class="gift" id="gift">
+  <div class="icon"><i class="fas fa-gift"></i></div>
+  <img class="avatar" id="avatar" src="" alt="">
+  <div class="info">
+    <div class="label">آخر دعم</div>
+    <div class="name" id="name">-</div>
+    <div class="gift-name" id="giftName"></div>
+  </div>
+</div>
+<script>
+const params=new URLSearchParams(location.search);
+const username=params.get('user')||'';
+let lastGift='';
+let el=document.getElementById('gift');
+let avatarEl=document.getElementById('avatar');
+let nameEl=document.getElementById('name');
+let giftNameEl=document.getElementById('giftName');
+
+function show(){el.classList.remove('hiding');el.classList.add('show');}
+function hide(){el.classList.remove('show');el.classList.add('hiding');}
+
+async function check(){
+  try{
+    const r=await fetch('/api/tiktok/live/last-gift/'+username);
+    const d=await r.json();
+    if(d.found&&d.lastGift){
+      const name=d.lastGift.nickname||d.lastGift.uniqueId||'';
+      const gift=d.lastGift.giftName||d.lastGift.name||'';
+      const key=name+gift;
+      if(key&&key!==lastGift){
+        lastGift=key;
+        nameEl.textContent='@'+name;
+        giftNameEl.textContent=gift;
+        const av=d.lastGift.avatarUrl||d.lastGift.avatarThumb||'';
+        if(av){avatarEl.src=av;avatarEl.style.display='block';}
+        else{avatarEl.style.display='none';}
+        show();setTimeout(hide,5000);
+      }
+    }
+  }catch(e){}
+}
+
+if(username){check();setInterval(check,3000);}
+</script>
+</body>
+</html>

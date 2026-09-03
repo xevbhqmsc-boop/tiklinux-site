@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رابط الأداء — Kurdistan</title>
+<link rel="icon" type="image/png" href="/tiklinux-logo.png?v=7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#080E10;color:#fff;min-height:100vh}
+.page{max-width:700px;margin:0 auto;padding:40px 20px 80px}
+.back{display:flex;align-items:center;gap:8px;color:#888;text-decoration:none;font-size:13px;font-weight:600;margin-bottom:30px;transition:color .2s}
+.back:hover{color:#E02519}
+h1{font-size:24px;font-weight:900;margin-bottom:8px}
+h1 i{color:#E02519;margin-left:8px}
+.subtitle{color:#888;font-size:14px;margin-bottom:30px;line-height:1.6}
+.card{background:#0d1117;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;margin-bottom:14px;transition:all .3s}
+.card:hover{border-color:rgba(224,37,25,.2)}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.card-title{font-size:15px;font-weight:800}
+.card-desc{font-size:12px;color:#888}
+.url-box{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;margin-top:10px}
+.url-text{flex:1;font-family:'Courier New',monospace;font-size:11px;color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+.copy-btn{background:linear-gradient(135deg,#E02519,#c41f15);color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap;transition:all .2s}
+.copy-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.copy-btn:active{transform:translateY(0)}
+.copy-btn.copied{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:700;z-index:10000;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.toast.error{background:#ef4444}
+.note{background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:12px;color:#eab308;line-height:1.7}
+.note strong{display:block;margin-bottom:4px;font-size:13px}
+@media(max-width:640px){.url-box{flex-direction:column;align-items:stretch}.url-box .copy-btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="/" class="back"><i class="fas fa-arrow-right"></i> العودة للموقع</a>
+  <h1><i class="fas fa-link"></i> روابط الأداء</h1>
+  <p class="subtitle">انسخ الرابط المناسب والصقه في Browser Source في TikTok Studio Lite أو OBS</p>
+
+  <div class="note">
+    <strong><i class="fas fa-info-circle"></i> تعليمات</strong>
+    1. اختر الرابط المناسب من القائمة ниже<br>
+    2. اضغط "نسخ"<br>
+    3. افتح TikTok Studio Lite → أضف مصدر → Browser Source<br>
+    4. الصق الرابط واضغط OK
+  </div>
+
+  <div id="links"></div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+var BASE = window.location.origin;
+var widgets = [
+  { id:'last-follower', name:'آخر متابع', desc:'اسم وصورة آخر متابع في البث', icon:'fa-user-plus', color:'#E02519', path:'obs-last-follower/index.html' },
+  { id:'last-gift', name:'آخر دعم', desc:'آخر هدية مُرسَلة في البث المباشر', icon:'fa-gift', color:'#F59E0B', path:'obs-last-gift/index.html' },
+  { id:'last-rose', name:'آخر أحبني', desc:'اسم آخر من أرسل أحبني في البث', icon:'fa-heart', color:'#E02519', path:'obs-ahebni/index.html' },
+  { id:'heart-me-goal', name:'هدف أحبني', desc:'عداد هدف أحبني مع شريط تقدم', icon:'fa-bullseye', color:'#E02519', path:'obs-heart-me/index.html' },
+  { id:'top-likers', name:'Top تكبيس', desc:'أعلى 3 أشخاص بعدد التكبيسات', icon:'fa-crown', color:'#B52015', path:'obs-top-likers/index.html' },
+  { id:'top-donor', name:'Top دعم', desc:'أعلى 5 داعمين بالكوينز في البث', icon:'fa-star', color:'#F59E0B', path:'obs-top-donors/index.html' },
+  { id:'mini-feed', name:'ميني فيد', desc:'يعرض آخر أحداث البث بالتناوب', icon:'fa-stream', color:'#E02519', path:'obs-top-likers/index.html' },
+  { id:'event-feed', name:'سجل الأحداث', desc:'قائمة مباشرة بجميع أحداث البث', icon:'fa-list', color:'#4ECDC4', path:'obs-top-likers/index.html' },
+];
+
+function renderLinks() {
+  var container = document.getElementById('links');
+  container.innerHTML = '';
+  widgets.forEach(function(w) {
+    var url = BASE + '/' + w.path;
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="card-header">' +
+        '<div class="card-icon" style="background:' + w.color + '22;color:' + w.color + '"><i class="fas ' + w.icon + '"></i></div>' +
+        '<div><div class="card-title">' + w.name + '</div><div class="card-desc">' + w.desc + '</div></div>' +
+      '</div>' +
+      '<div class="url-box">' +
+        '<div class="url-text" id="url-' + w.id + '">' + url + '</div>' +
+        '<button class="copy-btn" onclick="copyUrl(\'' + w.id + '\', this)"><i class="fas fa-copy"></i> نسخ</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+}
+
+function copyUrl(id, btn) {
+  var urlEl = document.getElementById('url-' + id);
+  var url = urlEl.textContent.trim();
+  if (!url || url.indexOf('http') !== 0) {
+    showToast('الرابط غير صالح', true);
+    return;
+  }
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) {
+      btn.innerHTML = '<i class="fas fa-check"></i> تم النسخ';
+      btn.classList.add('copied');
+      showToast('تم نسخ رابط الأداء بنجاح ✓');
+      setTimeout(function() {
+        btn.innerHTML = '<i class="fas fa-copy"></i> نسخ';
+        btn.classList.remove('copied');
+      }, 2500);
+    } else {
+      showToast('تعذر نسخ الرابط', true);
+    }
+  } catch(e) {
+    showToast('تعذر نسخ الرابط — حاول يدوياً', true);
+  }
+}
+
+function showToast(msg, isError) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(function() { t.className = 'toast'; }, 3000);
+}
+
+renderLinks();
+</script>
+</body>
+</html>
